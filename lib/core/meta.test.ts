@@ -148,6 +148,26 @@ describe('metaDelMes', () => {
     expect(meta.diasAlCierre).toBe(2)
     expect(meta.titulo).toBe('Cierra en 2 días y faltan $40.000')
     expect(meta.detalle).toBe('Lo que pagues estos días, pagalo con Santander.')
+    // Hoy, mañana y pasado: tres días para repartir lo que falta.
+    expect(meta.porDia).toBe(1_333_400)
+  })
+
+  it('el titular dice cuánto falta y cuánto por día hasta el cierre', () => {
+    // Día 10, cierre el 24: quedan 15 días contando hoy. Faltan $40.000.
+    const meta = metaDelMes({ ...base, minimo: 5_000_000 })!
+    expect(meta.porDia).toBe(266_700)
+    expect(meta.titulo).toBe('Faltan $40.000 · ~$2.667/día con Santander hasta el 24')
+  })
+
+  it('a principio de mes no hay veredicto, aunque el histórico diga que no se llega', () => {
+    const meta = metaDelMes({ ...base, minimo: 5_000_000, diaActual: 1 })!
+    expect(meta.estado).toBe('temprano')
+    expect(meta.titulo).toMatch(/^Faltan .* hasta el 24$/)
+    expect(meta.detalle).not.toMatch(/no llegás|faltarían/i)
+  })
+
+  it('cumplida o cubierta: no hay nada que repartir por día', () => {
+    expect(metaDelMes({ ...base, minimo: 900_000 })!.porDia).toBeNull()
   })
 
   it('temprano: sin histórico y a principio de mes no se proyecta', () => {
@@ -181,9 +201,10 @@ describe('metaDelMes', () => {
     })!
     expect(meta.estado).toBe('no-llega')
     expect(meta.sugerencias).toEqual([{ comercio: 'Carnicería', promedioMensual: 6_000_000 }])
-    expect(meta.detalle).toContain('Pasá a Santander lo que solés pagar en efectivo: Carnicería (~$60.000)')
+    expect(meta.detalle).toMatch(/^Al ritmo de siempre cerrás en ~\$[\d.,]+: faltarían/)
+    expect(meta.consejo).toBe('Sin gastar más: pagá con Santander Carnicería (~$60.000/mes).')
     // Nunca sugiere otra tarjeta ni comprar algo nuevo.
-    expect(meta.detalle).not.toMatch(/Mercado Pago|comprá/i)
+    expect(meta.consejo).not.toMatch(/Mercado Pago|comprá/i)
   })
 })
 

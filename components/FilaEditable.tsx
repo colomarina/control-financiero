@@ -35,6 +35,11 @@ export type ResultadoFila =
  *   de lectura y ahí se ve el número nuevo.
  * - **Si falla**: toast rojo y la fila queda abierta con lo tipeado, que es lo
  *   único que permite corregirlo.
+ * - **Quitar** (opcional): un segundo botón del mismo formulario, a la derecha
+ *   de Guardar, con su propia action. Manda los mismos campos, avisa con el
+ *   mismo toast y cierra la fila igual. Antes el plan se quitaba "guardando
+ *   en 0" (nadie lo descubría) y los fijos con un link suelto debajo que no
+ *   avisaba nada.
  *
  * Es client component por el `open` controlado y el `useTransition`; los hijos
  * los sigue renderizando el server, igual que en `Seccion`.
@@ -44,6 +49,7 @@ export function FilaEditable({
   accion,
   children,
   pie,
+  quitar,
   textoBoton = 'Guardar',
 }: {
   /** Lo que se ve con la fila cerrada. Va entero adentro del `<summary>`. */
@@ -56,14 +62,16 @@ export function FilaEditable({
    * como el "Quitar de fijos", que anidado no podría existir.
    */
   pie?: ReactNode
+  /** Botón destructivo dentro del mismo formulario ("Quitar del plan"). */
+  quitar?: { accion: (formData: FormData) => Promise<ResultadoFila>; texto: string }
   textoBoton?: string
 }) {
   const [abierta, setAbierta] = useState(false)
   const [pendiente, startTransition] = useTransition()
 
-  function enviar(formData: FormData) {
+  const enviar = (fn: typeof accion) => (formData: FormData) => {
     startTransition(async () => {
-      const r = await accion(formData)
+      const r = await fn(formData)
       if (!r) return
       if (r.ok) {
         toast.success(r.mensaje)
@@ -103,15 +111,28 @@ export function FilaEditable({
       </summary>
 
       <div className="px-space-sm pb-space-sm gap-space-sm mt-space-sm border-outline-variant flex flex-col border-t pt-3">
-        <form action={enviar} className="gap-space-sm flex flex-col">
+        <form action={enviar(accion)} className="gap-space-sm flex flex-col">
           {children}
-          <button
-            type="submit"
-            disabled={pendiente}
-            className={cn(botonSecundario, 'self-start disabled:opacity-40')}
-          >
-            {pendiente ? 'Guardando…' : textoBoton}
-          </button>
+          <div className="gap-space-sm flex items-center justify-between">
+            <button
+              type="submit"
+              disabled={pendiente}
+              className={cn(botonSecundario, 'disabled:opacity-40')}
+            >
+              {pendiente ? 'Guardando…' : textoBoton}
+            </button>
+            {quitar && (
+              <button
+                type="submit"
+                formAction={enviar(quitar.accion)}
+                disabled={pendiente}
+                className="gap-space-xs text-body-sm text-error px-space-sm flex min-h-11 items-center rounded-lg active:bg-error/10 disabled:opacity-40"
+              >
+                <Icono nombre="delete" className="text-[18px]" />
+                {quitar.texto}
+              </button>
+            )}
+          </div>
         </form>
 
         {pie}

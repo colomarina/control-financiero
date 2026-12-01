@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import type { MovimientoDetalle } from '@/lib/schemas/movimiento'
 import type { Tarjeta } from '@/lib/schemas/tarjeta'
-import { usaTarjeta, ultimaTarjetaPorComercio, tarjetaMasUsada, tarjetasParaCargar } from './tarjetas'
+import {
+  usaTarjeta,
+  ultimaTarjetaPorComercio,
+  tarjetaMasUsada,
+  tarjetasParaCargar,
+  gastoPorTarjeta,
+} from './tarjetas'
 
 const T = {
   visa: '00000000-0000-4000-8000-0000000000a1',
@@ -9,8 +15,8 @@ const T = {
   galicia: '00000000-0000-4000-8000-0000000000a3',
 }
 const tarjetas: Tarjeta[] = [
-  { id: T.visa, nombre: 'Santander Visa', banco: 'Santander', red: null, sumaMeta: true, activa: true },
-  { id: T.amex, nombre: 'Santander Amex', banco: 'Santander', red: null, sumaMeta: true, activa: true },
+  { id: T.visa, nombre: 'Santander Visa', banco: 'Santander', red: 'visa', sumaMeta: true, activa: true },
+  { id: T.amex, nombre: 'Santander Amex', banco: 'Santander', red: 'amex', sumaMeta: true, activa: true },
   { id: T.galicia, nombre: 'Galicia Visa', banco: 'Galicia', red: null, sumaMeta: false, activa: false },
 ]
 
@@ -73,5 +79,51 @@ describe('tarjetasParaCargar', () => {
   it('las activas, más la del gasto que se edita aunque esté de baja', () => {
     expect(tarjetasParaCargar(tarjetas).map((t) => t.id)).toEqual([T.visa, T.amex])
     expect(tarjetasParaCargar(tarjetas, T.galicia).map((t) => t.id)).toEqual([T.visa, T.amex, T.galicia])
+  })
+})
+
+describe('gastoPorTarjeta', () => {
+  it('suma por tarjeta lo del tope del mes, de mayor a menor', () => {
+    const r = gastoPorTarjeta(
+      [
+        mov({ tarjetaId: T.visa, importeCentavos: 300 }),
+        mov({ tarjetaId: T.visa, importeCentavos: 200, formaPago: 'debito_automatico' }),
+        mov({ tarjetaId: T.amex, importeCentavos: 900 }),
+      ],
+      tarjetas,
+      '2026-10',
+    )
+    expect(r).toEqual([
+      { nombre: 'Santander Amex', red: 'amex', total: 900 },
+      { nombre: 'Santander Visa', red: 'visa', total: 500 },
+    ])
+  })
+
+  it('el efectivo y otros meses no cuentan; una tarjeta dada de baja sigue nombrando su gasto', () => {
+    const r = gastoPorTarjeta(
+      [
+        mov({ tarjetaId: T.visa, fecha: '2026-09-30' }),
+        mov({ formaPago: 'efectivo', importeCentavos: 5_000 }),
+        mov({ tarjetaId: T.galicia, importeCentavos: 50 }),
+      ],
+      tarjetas,
+      '2026-10',
+    )
+    expect(r).toEqual([{ nombre: 'Galicia Visa', red: null, total: 50 }])
+  })
+
+  it('lo que pesa en el tope sin tarjeta va aparte, así la suma da el tope', () => {
+    const r = gastoPorTarjeta(
+      [
+        mov({ formaPago: 'tarjeta_debito', importeCentavos: 400 }),
+        mov({ tarjetaId: null, importeCentavos: 100 }),
+      ],
+      tarjetas,
+      '2026-10',
+    )
+    expect(r).toEqual([
+      { nombre: 'Tarjeta débito', red: null, total: 400 },
+      { nombre: 'Sin tarjeta', red: null, total: 100 },
+    ])
   })
 })

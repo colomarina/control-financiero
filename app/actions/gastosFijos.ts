@@ -68,10 +68,18 @@ export async function guardarFijoDirecto(formData: FormData): Promise<EstadoFijo
   return guardarFijo(null, formData)
 }
 
-export async function darDeBaja(formData: FormData): Promise<void> {
-  const id = String(formData.get('id') ?? '')
-  if (!id) return
-  await darDeBajaGastoFijo(id)
+/** El botón "Quitar de fijos" de la fila: avisa con el toast de `FilaEditable`. */
+export async function darDeBaja(formData: FormData): Promise<EstadoFijoForm> {
+  const id = z.uuid('No encontré ese fijo').safeParse(formData.get('id'))
+  if (!id.success) return { ok: false, error: id.error.issues[0].message }
+
+  try {
+    await darDeBajaGastoFijo(id.data)
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'No pude quitarlo.' }
+  }
+
   revalidatePath('/fijos')
   revalidatePath('/')
+  return { ok: true, mensaje: 'Quitado de fijos.' }
 }

@@ -291,6 +291,14 @@ si su comercio se viene pagando con una tarjeta de la meta. Se cuenta por mes ca
 `meta_dia_cierre`, porque lo que se compra después del cierre cae en el resumen siguiente.
 Estados, el primero que se cumple: `cumplida` · `cubierta` (los débitos que faltan
 completan) · `urgente` (≤ 3 días al cierre) · `temprano` · `en-camino` · `no-llega`.
+La meta rige desde diciembre de 2026; los meses anteriores no cuentan.
+
+La card se lee parado en la caja, así que **cerrada dice una sola cosa**: "Faltan $X ·
+~$Y/día con Santander hasta el 24" (`porDia`, lo que falta repartido en los días que
+quedan al cierre, contando hoy). Abierta, una línea de porqué y otra de `consejo` (qué
+pasar a la tarjeta). Antes del día `DIA_VEREDICTO` (8) no hay veredicto: con uno o dos
+días de datos el pronóstico es puro histórico, y un "no llegás" el día 1 no se puede
+accionar.
 
 **Fechas y zona horaria**: una fecha de movimiento es `"YYYY-MM-DD"` (`date` en
 Postgres), sin hora ni zona. "Hoy" se resuelve siempre con `hoyISO()` /
@@ -377,8 +385,12 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
         ese lugar, así que un monto mal tipeado no se lleva puesto el checklist entero.
       - El padding de la fila cerrada lo trae el `resumen` de cada pantalla, no el
         componente: así una fila se ve igual que antes de tener editor.
-      - Lo que no es parte del formulario va en `pie`, fuera del `<form>`. Ahí está el
-        "Quitar de fijos", que es su propio form y anidado no podría existir.
+      - **Quitar es la prop `quitar`**: un segundo botón del mismo `<form>` (con
+        `formAction`), a la derecha de Guardar, con el mismo toast y el mismo cierre.
+        Lo usan "Quitar del plan" y "Quitar de fijos". Antes el plan se quitaba
+        guardando en 0 (sigue andando, pero nadie lo descubría) y los fijos con un
+        link suelto que no avisaba nada.
+      - Lo que no es parte del formulario va en `pie`, fuera del `<form>`.
 - **Esperar tiene dos capas, y las dos tienen que estar.** Cada ruta trae su
   `loading.tsx` con el esqueleto de *esa* pantalla (no uno genérico: la gracia es
   reservar la forma final para que al llegar los datos nada salte). Pero el esqueleto
@@ -587,6 +599,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     veces (`Privado` en `ds.tsx`) y el CSS elige: `Monto` y `MontoHero` ya lo traen, y los
     textos con importes adentro van con `ConMontos`. **Un importe nuevo en el Home que no
     pase por ahí queda a la vista con el modo puesto.** Solo actúa adentro de `.zona-privada`.
+- **Desglose por tarjeta** en la card Tarjeta del Home, al abrirla: `gastoPorTarjeta`
+  (`lib/core/tarjetas.ts`). Recibe la lista del tope (movimientos **+** cuotas), así que
+  PSA, que es una compra en cuotas con Amex, aparece ahí. Lo que pesa en el tope sin
+  tarjeta (débito de cuenta) va en su propia línea, para que la suma dé el tope.
 - **La línea de detalle de un movimiento es una sola**: `lineaDeMovimiento`
   (`lib/core/lineaMovimiento.ts`), para el Home y el Historial. Categoría y con qué se pagó
   —la tarjeta si la hay, si no la forma de pago—; la subcategoría no va. Las vistas traen

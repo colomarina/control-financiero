@@ -4,7 +4,9 @@
  * Puro: entra la lista de movimientos y de tarjetas, sale la decisión.
  */
 import type { FormaPago, MovimientoDetalle } from '@/lib/schemas/movimiento'
-import type { Tarjeta } from '@/lib/schemas/tarjeta'
+import type { Red, Tarjeta } from '@/lib/schemas/tarjeta'
+import type { Mes } from './fechas'
+import { TOPE_DE_FORMA_PAGO, movimientosDelMes } from './gastos'
 
 /**
  * Las formas de pago que pasan por una tarjeta de crédito: la compra y el
@@ -59,4 +61,40 @@ export function tarjetaMasUsada(movs: MovimientoDetalle[], tarjetas: Tarjeta[]):
  */
 export function tarjetasParaCargar(tarjetas: Tarjeta[], actualId?: string | null): Tarjeta[] {
   return tarjetas.filter((t) => t.activa || t.id === actualId)
+}
+
+export interface LineaTarjeta {
+  nombre: string
+  /** Para el logo. `null` en las líneas sin tarjeta o sin red cargada. */
+  red: Red | null
+  total: number
+}
+
+/**
+ * Cuánto va del tope de tarjeta en cada plástico, de mayor a menor. Lo que
+ * pesa contra el tope sin tarjeta asignada (el débito de cuenta, o un gasto
+ * viejo sin `tarjeta_id`) va en su propia línea, para que la suma dé igual
+ * que el tope. Las tarjetas sin gastos en el mes no aparecen.
+ *
+ * Recibe la lista que ve el tope: movimientos **y** cuotas del mes.
+ */
+export function gastoPorTarjeta(
+  movs: MovimientoDetalle[],
+  tarjetas: Tarjeta[],
+  mes: Mes,
+): LineaTarjeta[] {
+  const porId = new Map(tarjetas.map((t) => [t.id, t]))
+  const lineas = new Map<string, LineaTarjeta>()
+  for (const m of movimientosDelMes(movs, mes)) {
+    if (TOPE_DE_FORMA_PAGO[m.formaPago] !== 'tarjeta') continue
+    const t = m.tarjetaId ? porId.get(m.tarjetaId) : undefined
+    const nombre =
+      t?.nombre ?? (m.formaPago === 'tarjeta_debito' ? 'Tarjeta débito' : 'Sin tarjeta')
+    const linea = lineas.get(nombre) ?? { nombre, red: t?.red ?? null, total: 0 }
+    linea.total += m.importeCentavos
+    lineas.set(nombre, linea)
+  }
+  return [...lineas.values()]
+    .filter((l) => l.total !== 0)
+    .sort((a, b) => b.total - a.total)
 }

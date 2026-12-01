@@ -20,7 +20,7 @@ const BADGE: Record<EstadoMeta, string> = {
   cumplida: 'Cumplida',
   cubierta: 'Cubierta',
   urgente: 'Urgente',
-  temprano: 'Temprano',
+  temprano: 'En curso',
   'en-camino': 'En camino',
   'no-llega': 'No llega',
 }
@@ -30,8 +30,9 @@ const BADGE: Record<EstadoMeta, string> = {
  * `metaDelMes` (`lib/core/meta.ts`); acá solo se pinta. La barra mide lo
  * comprometido —gastado más los débitos que faltan— contra el mínimo.
  *
- * Cerrada muestra el titular del consejo ("Cierra en 2 días y faltan $X"),
- * que es lo que no se puede perder; abierta, el porqué y qué hacer.
+ * Cerrada muestra lo único que sirve en el momento de pagar: cuánto falta y
+ * cuánto por día hasta el cierre. Abierta, el porqué en una línea y, si hace
+ * falta, qué pasar a la tarjeta. Nada de párrafos: se lee parado en la caja.
  */
 export function MetaTarjeta({ meta }: { meta: Meta }) {
   const tono = TONO[meta.estado]
@@ -63,6 +64,11 @@ export function MetaTarjeta({ meta }: { meta: Meta }) {
       <p className="text-body-sm text-on-surface-variant">
         <ConMontos>{meta.detalle}</ConMontos>
       </p>
+      {meta.consejo && (
+        <p className="text-body-sm text-on-surface">
+          <ConMontos>{meta.consejo}</ConMontos>
+        </p>
+      )}
       {meta.comprometido > meta.gastado && (
         <p className="text-body-sm text-on-surface-variant">
           <ConMontos>

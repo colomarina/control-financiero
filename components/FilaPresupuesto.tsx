@@ -1,6 +1,6 @@
 import { formatoARS, aPesos } from '@/lib/core/dinero'
 import type { FilaPresupuesto as Fila, EstadoPresupuesto } from '@/lib/core/presupuesto'
-import { guardarLineaDirecto } from '@/app/actions/presupuesto'
+import { guardarLineaDirecto, quitarLineaDirecto } from '@/app/actions/presupuesto'
 import { FilaEditable } from '@/components/FilaEditable'
 import { Barra, Monto, campo, etiqueta, type Semaforo } from '@/components/ds'
 
@@ -25,11 +25,7 @@ export function FilaPresupuesto({ fila, mes }: { fila: Fila; mes: string }) {
   return (
     <FilaEditable
       accion={guardarLineaDirecto}
-      pie={
-        <p className="text-body-sm text-on-surface-variant">
-          Guardar en 0 saca el comercio del plan de este mes.
-        </p>
-      }
+      quitar={{ accion: quitarLineaDirecto, texto: 'Quitar del plan' }}
       resumen={
         <div className="py-space-sm pl-space-sm gap-space-sm flex flex-col">
           <div className="gap-space-sm flex items-baseline justify-between">

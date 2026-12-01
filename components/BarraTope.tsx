@@ -1,7 +1,10 @@
 import { formatoARS } from '@/lib/core/dinero'
 import type { ResumenTope, EstadoTope } from '@/lib/core/topes'
+import type { LineaTarjeta } from '@/lib/core/tarjetas'
 import { Badge, Barra, ConMontos, Monto, type Semaforo } from '@/components/ds'
 import { CardPlegable } from '@/components/CardPlegable'
+import { LogoRed } from '@/components/LogoRed'
+import { Icono } from '@/components/Icono'
 
 /** El semáforo del design system aplicado al estado de un tope. */
 const TONO: Record<EstadoTope, Semaforo> = {
@@ -19,18 +22,22 @@ const LEYENDA: Record<EstadoTope, string> = {
 /**
  * Una de las dos barras del Home: cuánto llevás contra el tope del mes.
  *
- * Cerrada: lo gastado contra el tope y la barra. Abierta: cuánto queda y
- * cuánto se puede gastar por día.
+ * Cerrada: lo gastado contra el tope y la barra. Abierta: cuánto queda,
+ * cuánto se puede gastar por día y, si se pasa `desglose`, cuánto va en cada
+ * tarjeta.
  */
 export function BarraTope({
   titulo,
   resumen,
   porDia = null,
+  desglose = [],
 }: {
   titulo: string
   resumen: ResumenTope
   /** Cuánto se puede gastar por día hasta fin de mes (centavos). */
   porDia?: number | null
+  /** Cuánto va en cada tarjeta (`gastoPorTarjeta`). */
+  desglose?: LineaTarjeta[]
 }) {
   const { gastado, tope, restante, estado, porcentajeBarra } = resumen
   const sinTope = tope <= 0
@@ -75,6 +82,29 @@ export function BarraTope({
             </p>
           )}
         </>
+      )}
+      {desglose.length > 0 && (
+        <ul className="gap-space-xs border-outline-variant pt-space-sm flex flex-col border-t">
+          {desglose.map((l) => (
+            <li
+              key={l.nombre}
+              className="gap-space-sm text-body-sm text-on-surface-variant flex items-center justify-between"
+            >
+              <span className="gap-space-sm flex min-w-0 items-center">
+                {/* Mismo ancho con o sin logo, para que los nombres alineen. */}
+                {l.red ? (
+                  <LogoRed red={l.red} ancho={32} />
+                ) : (
+                  <span className="grid w-8 shrink-0 place-items-center">
+                    <Icono nombre="credit_card" className="text-[20px]" />
+                  </span>
+                )}
+                <span className="truncate">{l.nombre}</span>
+              </span>
+              <Monto className="text-body-sm shrink-0">{formatoARS(l.total)}</Monto>
+            </li>
+          ))}
+        </ul>
       )}
     </CardPlegable>
   )

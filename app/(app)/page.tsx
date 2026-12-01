@@ -4,6 +4,7 @@ import { getComprasEnCuotas } from '@/lib/db/cuotas'
 import { getConfig } from '@/lib/db/config'
 import { getTarjetas } from '@/lib/db/tarjetas'
 import { metaDelMes } from '@/lib/core/meta'
+import { gastoPorTarjeta } from '@/lib/core/tarjetas'
 import { MetaTarjeta } from '@/components/MetaTarjeta'
 import { mesActual, nombreMes, diaActual, diasDelMes, sumarMeses } from '@/lib/core/fechas'
 import { gastoTarjetaMes, gastoEfectivoMes, movimientosOrdenados } from '@/lib/core/gastos'
@@ -121,7 +122,12 @@ export default async function HomePage() {
       </header>
 
       <div className="gap-space-sm flex flex-col">
-        <BarraTope titulo="Tarjeta" resumen={tarjeta} porDia={porDiaTarjeta} />
+        <BarraTope
+          titulo="Tarjeta"
+          resumen={tarjeta}
+          porDia={porDiaTarjeta}
+          desglose={gastoPorTarjeta(conCuotas, tarjetas, mes)}
+        />
         <BarraTope
           titulo="Efectivo y transferencias"
           resumen={efectivo}

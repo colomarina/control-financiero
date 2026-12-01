@@ -243,7 +243,7 @@ export function simularGasto(args: {
             ? 'Además, con esto llegás al mínimo.'
             : `Además te suma: faltarían ${$(metaDespues.falta)}.`,
       })
-    } else if (metaAntes.estado === 'no-llega' || metaAntes.estado === 'urgente') {
+    } else if (['no-llega', 'urgente', 'temprano'].includes(metaAntes.estado)) {
       motivos.push({
         tono: 'neutro',
         tema: `Meta ${metaAntes.banco}`,

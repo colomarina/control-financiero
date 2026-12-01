@@ -63,6 +63,32 @@ export async function guardarLineaDirecto(formData: FormData): Promise<EstadoPla
   return guardarLineaPlan(null, formData)
 }
 
+const quitarSchema = lineaSchema.pick({ mes: true, comercioId: true })
+
+/**
+ * Saca un comercio del plan del mes: el botón "Quitar del plan" de la fila.
+ * Si se cargó el comercio equivocado, se quita y se agrega el correcto. Los
+ * movimientos no se tocan: el plan es lo único que cambia.
+ */
+export async function quitarLineaDirecto(formData: FormData): Promise<EstadoPlan> {
+  const parsed = quitarSchema.safeParse({
+    mes: formData.get('mes'),
+    comercioId: formData.get('comercioId'),
+  })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message }
+  }
+
+  try {
+    await guardarLinea({ ...parsed.data, planeadoCentavos: 0 })
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'No pude quitarlo.' }
+  }
+
+  revalidatePath('/presupuesto')
+  return { ok: true, mensaje: 'Quitado del plan.' }
+}
+
 /** Arrastra el plan del mes anterior al mes que estás mirando. */
 export async function copiarMesAnterior(formData: FormData): Promise<void> {
   const mes = mesSchema.safeParse(formData.get('mes'))

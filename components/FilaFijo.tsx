@@ -65,14 +65,7 @@ export function FilaFijo({ fila }: { fila: Fila }) {
     <li>
       <FilaEditable
         accion={guardarFijoDirecto}
-        pie={
-          <form action={darDeBaja}>
-            <input type="hidden" name="id" value={gastoFijoId} />
-            <button type="submit" className="text-body-sm text-error underline underline-offset-4">
-              Quitar de fijos
-            </button>
-          </form>
-        }
+        quitar={{ accion: darDeBaja, texto: 'Quitar de fijos' }}
         resumen={
           <ItemLista
             icono={ICONO[estado]}
@@ -93,6 +86,7 @@ export function FilaFijo({ fila }: { fila: Fila }) {
         }
       >
         <input type="hidden" name="comercioId" value={comercioId} />
+        <input type="hidden" name="id" value={gastoFijoId} />
 
         <div className="gap-space-sm grid grid-cols-2">
           <div className="gap-space-xs flex flex-col">

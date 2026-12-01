@@ -35,12 +35,20 @@ export const DIAS_ALERTA_CIERRE = 3
 /** Cuántos comercios se sugieren para pasar a la tarjeta. */
 const MAX_SUGERENCIAS = 3
 
+/**
+ * Antes de este día no hay veredicto ("vas bien" / "no llegás"). Con uno o dos
+ * días de datos el pronóstico es puro histórico, y un "no llegás" el día 1 no
+ * dice nada que se pueda hacer. Hasta acá la card solo dice cuánto falta y
+ * cuánto por día, que sí sirve en el momento de pagar.
+ */
+export const DIA_VEREDICTO = 8
+
 /** Primera que se cumple, en este orden. */
 export type EstadoMeta =
   | 'cumplida' // lo gastado ya llegó
   | 'cubierta' // los débitos y cuotas que faltan completan el mínimo
   | 'urgente' // cierra en pocos días y no se llega
-  | 'temprano' // todavía no hay con qué proyectar
+  | 'temprano' // principio de mes, o todavía no hay con qué proyectar
   | 'en-camino' // al ritmo actual llega
   | 'no-llega' // al ritmo actual no llega
 
@@ -66,9 +74,24 @@ export interface Meta {
   cierreEstimado: number | null
   /** Días hasta el cierre aproximado del resumen. Negativo si ya pasó. */
   diasAlCierre: number
+  /**
+   * Lo que falta repartido en los días que quedan hasta el cierre, contando
+   * hoy, redondeado a pesos para arriba. `null` si no falta nada o ya cerró.
+   */
+  porDia: number | null
   sugerencias: Sugerencia[]
+  /** Una línea: lo que se ve con la card cerrada. */
   titulo: string
+  /** Una línea: el porqué. */
   detalle: string
+  /** Qué pasar a la tarjeta para llegar sin gastar más. `null` si no hace falta. */
+  consejo: string | null
+}
+
+/** Lo que falta repartido por día, redondeado a pesos enteros para arriba. */
+function faltaPorDia(falta: number, diasAlCierre: number): number | null {
+  if (falta <= 0 || diasAlCierre < 0) return null
+  return Math.ceil(falta / (diasAlCierre + 1) / 100) * 100
 }
 
 /**
@@ -145,6 +168,7 @@ export function metaDelMes(args: {
 
   const banco = [...new Set(deLaMeta.map((t) => t.banco))].join(' y ')
   const sugerencias = comerciosParaPasar(movsReales, mes, mesesHistorico)
+  const porDia = faltaPorDia(falta, diasAlCierre)
   const base = {
     banco,
     minimo: args.minimo,
@@ -154,9 +178,16 @@ export function metaDelMes(args: {
     falta,
     cierreEstimado,
     diasAlCierre,
+    porDia: null as number | null,
     sugerencias,
+    consejo: null as string | null,
   }
   const $ = formatoARS
+  const consejo =
+    sugerencias.length > 0
+      ? `Sin gastar más: pagá con ${banco} ` +
+        `${sugerencias.map((s) => `${s.comercio} (~${$(s.promedioMensual)}/mes)`).join(', ')}.`
+      : null
 
   if (gastado >= objetivo) {
     return {
@@ -187,40 +218,44 @@ export function metaDelMes(args: {
             : 'Ya cerró o está por cerrar'
     return {
       ...base,
+      porDia,
       estado: 'urgente',
       titulo: `${cuando} y faltan ${$(falta)}`,
       detalle: `Lo que pagues estos días, pagalo con ${banco}.`,
     }
   }
 
-  if (cierreEstimado === null) {
+  // De acá en adelante el titular es siempre el mismo: cuánto falta y cuánto
+  // por día. Lo que cambia es el porqué de abajo.
+  const titulo = `Faltan ${$(falta)} · ~${$(porDia ?? falta)}/día con ${banco} hasta el ${args.diaCierre}`
+
+  if (cierreEstimado === null || diaActual < DIA_VEREDICTO) {
     return {
       ...base,
+      porDia,
       estado: 'temprano',
-      titulo: `Faltan ${$(falta)} para el mínimo`,
-      detalle: 'Es temprano en el mes para proyectar el cierre.',
+      titulo,
+      detalle: 'Recién empieza el mes: todavía no hay pronóstico.',
+      consejo,
     }
   }
 
   if (cierreEstimado >= objetivo) {
     return {
       ...base,
+      porDia,
       estado: 'en-camino',
-      titulo: 'Vas bien',
-      detalle: `Al ritmo actual cerrás en ~${$(cierreEstimado)}.`,
+      titulo,
+      detalle: `Al ritmo de siempre cerrás en ~${$(cierreEstimado)}: llegás.`,
     }
   }
 
-  const faltaAlCierre = objetivo - cierreEstimado
-  const pasar =
-    sugerencias.length > 0
-      ? ` Pasá a ${banco} lo que solés pagar en efectivo: ` +
-        `${sugerencias.map((s) => `${s.comercio} (~${$(s.promedioMensual)})`).join(', ')}.`
-      : ''
   return {
     ...base,
+    porDia,
     estado: 'no-llega',
-    titulo: 'Al ritmo actual no llegás',
-    detalle: `Cerrarías en ~${$(cierreEstimado)}: faltarían ${$(faltaAlCierre)}.${pasar}`,
+    titulo,
+    detalle: `Al ritmo de siempre cerrás en ~${$(cierreEstimado)}: faltarían ${$(objetivo - cierreEstimado)}.`,
+    consejo,
   }
 }
