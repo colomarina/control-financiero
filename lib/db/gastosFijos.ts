@@ -71,6 +71,12 @@ export async function guardarGastoFijo(g: {
 
 export async function darDeBajaGastoFijo(id: string): Promise<void> {
   const supabase = await crearCliente()
-  const { error } = await supabase.from('gastos_fijos').update({ activo: false }).eq('id', id)
+  const { data, error } = await supabase
+    .from('gastos_fijos')
+    .update({ activo: false })
+    .eq('id', id)
+    .select('id')
   if (error) fallaDb('dar de baja el gasto fijo', error)
+  // Mismo motivo que en `editarComercio`: cero filas no es un error de Postgres.
+  if (data.length === 0) throw new Error('No encontré ese fijo.')
 }
