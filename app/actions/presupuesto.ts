@@ -89,16 +89,34 @@ export async function quitarLineaDirecto(formData: FormData): Promise<EstadoPlan
   return { ok: true, mensaje: 'Quitado del plan.' }
 }
 
-/** Arrastra el plan del mes anterior al mes que estás mirando. */
-export async function copiarMesAnterior(formData: FormData): Promise<void> {
+/**
+ * Arrastra el plan del mes anterior al mes que estás mirando.
+ *
+ * Devuelve el resultado como las demás actions de la pantalla, para que
+ * `BotonCopiarPlan` lo muestre en un toast. Antes devolvía `void`: un mes
+ * anterior sin plan o una falla de la base no avisaban nada, y la falla
+ * además terminaba en la pantalla de error.
+ */
+export async function copiarMesAnterior(formData: FormData): Promise<EstadoPlan> {
   const mes = mesSchema.safeParse(formData.get('mes'))
-  if (!mes.success) return
+  if (!mes.success) return { ok: false, error: mes.error.issues[0].message }
 
   const anterior = sumarMeses(mes.data, -1)
-  const plan = await getPlanDelMes(anterior)
-  await guardarLineas(copiarPlan(plan, anterior, mes.data))
+  try {
+    const plan = await getPlanDelMes(anterior)
+    const copiadas = await guardarLineas(copiarPlan(plan, anterior, mes.data))
+    if (copiadas === 0) {
+      return { ok: false, error: 'El mes anterior no tiene plan para copiar.' }
+    }
 
-  revalidatePath('/presupuesto')
+    revalidatePath('/presupuesto')
+    return {
+      ok: true,
+      mensaje: copiadas === 1 ? 'Copié 1 línea del mes anterior.' : `Copié ${copiadas} líneas del mes anterior.`,
+    }
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'No pude copiar el plan.' }
+  }
 }
 
 const moverSchema = z.object({

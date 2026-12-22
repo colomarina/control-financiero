@@ -442,19 +442,14 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
     `CampoSelect` sin credenciales, una página de prueba bajo `/login` alcanza:
     `proxy.ts` deja pasar sin sesión todo lo que empieza con `/login`. **Ojo**: una
     carpeta que arranca con `_` es privada en el App Router y no crea ruta.
-  - **`overrides` en `package.json`**: `@typescript-eslint/typescript-estree` pide
-    `minimatch ^10.2.2` y toda la 10.x tiene un advisory de DoS por globs; el arreglo
-    está en la 11. El override la sube a `^11.0.4`.
-    - **No hay forma de evitarlo todavía**: la última `typescript-estree` (8.72.1 al
-      2026-11-05) sigue declarando `^10.2.2`, así que actualizar no alcanza. Y lo que
-      ofrecía `npm audit fix --force` era bajar `eslint-config-next` a 15.5.29, que
-      deshacía el parche de seguridad de Next y lo dejaba desalineado con `next`.
-    - **Por qué el salto de major no asusta**: `typescript-estree` usa *una* función
-      de minimatch, en un solo lugar (`useProgramFromProjectService.js`, la llamada
-      `minimatch(filePath, pattern, { dot: true })`), y esa firma no cambió. Lo único
-      que la 11 rompe es el soporte de Node 18. Está verificado que las reglas de
-      typescript-eslint siguen disparando, no solo que `eslint` termina en 0.
-    - Cuando typescript-estree acepte la 11 por su cuenta, el override sobra.
+  - **Ya no hay `overrides` en `package.json`** (2026-12-22). Existía para subir el
+    `minimatch` de `@typescript-eslint/typescript-estree` a la 11 por un advisory de DoS
+    por globs. Desde typescript-eslint 8.77 la dependencia declara `^11.0.1` por su
+    cuenta, así que se sacó el override y se actualizó typescript-eslint.
+    - **Ojo con volver a fijarlo a mano**: el advisory se amplió hasta la 11.0.7, así que
+      el `^11.0.4` del override viejo ya no protegía. Si vuelve a aparecer un aviso,
+      `npm audit fix` (sin `--force`) alcanza; `--force` ofrecía bajar
+      `eslint-config-next` a 15.x y desalinearlo de `next`.
 - **Next 16**: `middleware` se llama `proxy` (`proxy.ts` en la raíz). Cache Components
   está apagado a propósito para que valga el flujo clásico con `revalidatePath`.
 - **La sesión se verifica con `getClaims()`** (firma ES256 validada en local contra el
@@ -590,6 +585,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   reescribe el plan, nunca los movimientos. Las reglas viven en `moverPlata`
   (`lib/core/presupuesto.ts`): solo se mueve lo que no se gastó, y el destino puede no estar
   en el plan. Las dos líneas van en un solo upsert (`reescribirLineas`), que es atómico.
+  - "Copiar el plan del mes anterior" (solo aparece con el mes vacío) es
+    `BotonCopiarPlan`: la action devuelve `{ ok, mensaje } | { ok, error }` como el
+    resto, y el botón muestra el toast. Un mes anterior sin plan avisa, no hace nada
+    en silencio.
 - **Home compacto y privado.**
   - Las cuatro cards del Home (dos topes, meta, cierre estimado) son `CardPlegable`: cerradas
     muestran título, estado, el número y la barra; abiertas, el detalle. Arrancan cerradas.

@@ -6,7 +6,7 @@ import { getConfig } from '@/lib/db/config'
 import { mesActual, nombreMes, sumarMeses } from '@/lib/core/fechas'
 import { presupuestoVsReal, resumenPresupuesto } from '@/lib/core/presupuesto'
 import { formatoARS } from '@/lib/core/dinero'
-import { copiarMesAnterior } from '@/app/actions/presupuesto'
+import { BotonCopiarPlan } from '@/components/BotonCopiarPlan'
 import { SelectorMes } from '@/components/SelectorMes'
 import { FilaPresupuesto } from '@/components/FilaPresupuesto'
 import { AltaLineaPlan } from '@/components/AltaLineaPlan'
@@ -64,12 +64,7 @@ export default async function PresupuestoPage({
           <p className="text-body-md text-on-surface-variant">
             No hay plan cargado para {nombreMes(mes)}.
           </p>
-          <form action={copiarMesAnterior}>
-            <input type="hidden" name="mes" value={mes} />
-            <button type="submit" className={botonSecundario}>
-              Copiar el plan de {nombreMes(sumarMeses(mes, -1))}
-            </button>
-          </form>
+          <BotonCopiarPlan mes={mes} nombreAnterior={nombreMes(sumarMeses(mes, -1))} />
         </Card>
       ) : (
         <>

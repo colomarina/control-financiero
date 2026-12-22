@@ -91,7 +91,7 @@ export async function editarComercio(
   }>,
 ): Promise<void> {
   const supabase = await crearCliente()
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('comercios')
     .update({
       ...(cambios.nombre !== undefined && { nombre: cambios.nombre }),
@@ -101,8 +101,12 @@ export async function editarComercio(
       ...(cambios.activo !== undefined && { activo: cambios.activo }),
     })
     .eq('id', id)
+    .select('id')
 
   if (error) fallaDb('actualizar el comercio', error)
+  // Un update que no toca filas no da error: sin esto, un id que no existe
+  // (o que el RLS no deja ver) terminaba en un toast de "guardado".
+  if (data.length === 0) throw new Error('No encontré ese comercio.')
 }
 
 /** Las categorías que ya existen, para el desplegable. */
