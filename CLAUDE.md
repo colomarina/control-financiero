@@ -585,6 +585,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   reescribe el plan, nunca los movimientos. Las reglas viven en `moverPlata`
   (`lib/core/presupuesto.ts`): solo se mueve lo que no se gastó, y el destino puede no estar
   en el plan. Las dos líneas van en un solo upsert (`reescribirLineas`), que es atómico.
+  - "Copiar el plan del mes anterior" (solo aparece con el mes vacío) es
+    `BotonCopiarPlan`: la action devuelve `{ ok, mensaje } | { ok, error }` como el
+    resto, y el botón muestra el toast. Un mes anterior sin plan avisa, no hace nada
+    en silencio.
 - **Home compacto y privado.**
   - Las cuatro cards del Home (dos topes, meta, cierre estimado) son `CardPlegable`: cerradas
     muestran título, estado, el número y la barra; abiertas, el detalle. Arrancan cerradas.
