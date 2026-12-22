@@ -1,0 +1,2 @@
+-- Marcador vacío: esta migración es de Mise en Casa y su SQL vive en ese repo.
+-- Está acá solo para que el historial compartido coincida y `supabase db push` no se queje.

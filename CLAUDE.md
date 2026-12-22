@@ -311,11 +311,12 @@ manda el gasto al día siguiente.
 ## Proyecto de Supabase compartido con Mise en Casa
 
 El proyecto de Supabase (`control-financiero`, ref `kdwgcelfmcmraepczvlf`) se comparte
-con otra app, **Mise en Casa**, que vive en el esquema `mise`. Finanzas vive en `public`.
+con otra app, **Mise en Casa**, que vive en los esquemas `mise` y `mise_private`. Finanzas vive en `public`.
 Estas reglas mandan sobre cualquier comando que toque el remoto:
 
-- **El esquema `mise` no se lee, no se modifica y no se borra.** Ninguna query, migración
-  ni dump lo toca.
+- **Los esquemas `mise` y `mise_private` no se leen, no se modifican y no se borran.**
+  Ninguna query, migración ni dump los toca. `mise_private` no está expuesto en la API:
+  tiene las funciones `security definer` de Mise, y así tiene que seguir.
 - **El hook "Before User Created" es uno solo por proyecto** y lo usa una allowlist
   compartida (`mise.before_user_created`). No reemplazarlo ni desactivarlo. Si finanzas
   necesita lógica propia de alta de usuarios, se coordina en esa misma función.
@@ -327,7 +328,7 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
   Si el CLI corre desde un agente, sumar `--agent no --output-format text` para que no
   pase a salida JSON.
 - **`supabase db dump` siempre con `--schema public`**: sin eso vuelca todos los esquemas,
-  `mise` incluido.
+  los de Mise incluidos.
 - **El historial de migraciones es compartido.** Si `db push` se queja de versiones que no
   están en `supabase/migrations/`, son de Mise: se agrega un marcador **vacío** con la
   misma versión y el mismo nombre (`<version>_<nombre>.sql`, solo un comentario, sin
