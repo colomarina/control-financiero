@@ -59,6 +59,7 @@ scripts/migrar-excel.ts
 ## Reglas de UI (resumen; el detalle está en DESIGN_SYSTEM.md)
 
 - **Dark mode siempre** (`<html class="dark">`), **mobile-first**, contenedor `max-w-md` centrado.
+  Desde 1024 px (`lg`) una pantalla puede tener layout propio; el celular no cambia.
 - Usar **solo** los tokens del bloque `@theme` de `app/globals.css`. Si falta un color, el diseño se está saliendo
   del sistema: preguntar, no inventar un hex.
 - **Semáforo**: verde (`primary`) = OK/pagado/dentro del tope · ámbar (`tertiary`) = pendiente/
@@ -137,6 +138,7 @@ Regla: cada etapa tiene que quedar usable. El Excel es el respaldo hasta la etap
 - [ ] ¿Los importes están en centavos y se formatean solo al mostrar?
 - [ ] ¿La UI usa solo tokens del design system y el semáforo correcto?
 - [ ] ¿Funciona bien en pantalla de celular (mobile-first, safe areas)?
+- [ ] ¿Y a 1024 y 1440 px, sin que cambie nada en el celular?
 
 ---
 
@@ -243,6 +245,8 @@ tira error, nada se pone en rojo — simplemente la pantalla informa mal la plat
 | Home: topes, lista ordenada | movimientos **+** cuotas (hasta el mes actual) |
 | Home: cierre estimado (`prediccionDelTope`: ritmo, puntuales, histórico, umbral) | **solo movimientos reales**; las cuotas entran únicamente al `gastado` del tope |
 | Home: meta del banco (`metaDelMes`) | igual que el cierre estimado: reales, y las cuotas del mes aparte (al `gastado`) |
+| Dashboard (`lg`): recorrido del mes, categorías, evolución, tabla | movimientos **+** cuotas, **cortando en el mes actual** |
+| Dashboard: presupuesto y fijos sin pagar | **solo movimientos reales** |
 | Historial: mes a mes, promedio, gráfico, categorías, buscador | movimientos **+** cuotas, **cortando en el mes actual** |
 | Checklist de fijos (`lib/core/fijos.ts`) | **solo movimientos reales** |
 | `/presupuesto` | **solo movimientos reales** |
@@ -406,6 +410,9 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
     Fijos, Historial, con el FAB al medio); lo que se toca poco (Configuración, cerrar
     sesión) va en `MenuEncabezado`. El menú no se cierra al tocar una opción —así se ve
     el spinner— sino al cambiar de ruta: `key={pathname}` remonta el `Popover`.
+  - **En desktop** (`lg`) todo eso lo reemplaza `NavLateral`; se muestra u oculta con CSS, en
+    `app/(app)/layout.tsx`. Las secciones de los tres menús salen de `components/secciones.ts`:
+    una sección nueva se agrega ahí.
   - Las filas que navegan llevan `active:` además de `hover:`: en el celular no hay
     hover y el destello al tocar es el único acuse antes del esqueleto.
 - **Config e Historial son secciones plegables** (`Seccion`). Son las dos pantallas
@@ -590,6 +597,19 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     `BotonCopiarPlan`: la action devuelve `{ ok, mensaje } | { ok, error }` como el
     resto, y el botón muestra el toast. Un mes anterior sin plan avisa, no hace nada
     en silencio.
+- **Dashboard de desktop** (`components/dashboard/`, spec en
+  `docs/superpowers/specs/2026-12-28-desktop-design.md`). Es la misma página del Home: los
+  números se calculan una vez y el CSS elige entre las cards del celular y el dashboard.
+  - **El Home trae todo el histórico pero lo recorta** con `movimientosDesde` antes de calcular
+    nada del mes: `metaDelMes` busca la última tarjeta de cada comercio en toda la lista, y con
+    años de datos daría distinto. El histórico entero va solo a la evolución.
+  - El gráfico principal sale de `recorridoDelMes` (`lib/core/recorrido.ts`) y no predice nada:
+    dibuja el cierre de `prediccionDelTope`. `categoriasDelMes` (`lib/core/categorias.ts`)
+    compara contra el promedio **a la misma altura del mes**, con las cuotas enteras siempre.
+  - Los gráficos se montan solo en desktop (`useEsDesktop`), así el celular no baja Recharts.
+  - Un importe dibujado en un SVG lleva la clase `dato-privado`, que el ojito oculta. En los
+    ejes va en `tick`: el `className` del eje no llega a los textos.
+  - Una pantalla usa todo el ancho si marca `data-ancho="completo"`; si no, sigue en `max-w-md`.
 - **Home compacto y privado.**
   - Las cuatro cards del Home (dos topes, meta, cierre estimado) son `CardPlegable`: cerradas
     muestran título, estado, el número y la barra; abiertas, el detalle. Arrancan cerradas.

@@ -6,6 +6,7 @@ import {
   formatoARS,
   sumar,
   porcentaje,
+  formatoCorto,
 } from './dinero'
 
 describe('aPesos / aCentavos', () => {
@@ -80,5 +81,23 @@ describe('porcentaje', () => {
 
   it('devuelve 0 si el total es 0 (no Infinity)', () => {
     expect(porcentaje(100, 0)).toBe(0)
+  })
+})
+
+describe('formatoCorto', () => {
+  it('redondea a miles y a millones con coma', () => {
+    expect(formatoCorto(0)).toBe('$0')
+    expect(formatoCorto(95_000)).toBe('$950')
+    expect(formatoCorto(80_000_000)).toBe('$800 mil')
+    expect(formatoCorto(245_500_000)).toBe('$2,46 M')
+    expect(formatoCorto(300_000_000)).toBe('$3 M')
+  })
+
+  it('no dice "1000 mil"', () => {
+    expect(formatoCorto(99_960_000)).toBe('$1 M')
+  })
+
+  it('conserva el signo', () => {
+    expect(formatoCorto(-1_500_000)).toBe('-$15 mil')
   })
 })

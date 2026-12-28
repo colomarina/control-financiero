@@ -3,14 +3,24 @@ import { getGastosFijos } from '@/lib/db/gastosFijos'
 import { getComprasEnCuotas } from '@/lib/db/cuotas'
 import { getConfig } from '@/lib/db/config'
 import { getTarjetas } from '@/lib/db/tarjetas'
+import { getPlanDelMes } from '@/lib/db/presupuesto'
 import { metaDelMes } from '@/lib/core/meta'
 import { gastoPorTarjeta } from '@/lib/core/tarjetas'
-import { MetaTarjeta } from '@/components/MetaTarjeta'
+import { MetaAbierta, MetaTarjeta } from '@/components/MetaTarjeta'
 import { mesActual, nombreMes, diaActual, diasDelMes, sumarMeses } from '@/lib/core/fechas'
-import { gastoTarjetaMes, gastoEfectivoMes, movimientosOrdenados } from '@/lib/core/gastos'
-import { cuotasDelMes, cuotasEntre } from '@/lib/core/cuotas'
+import {
+  gastoTarjetaMes,
+  gastoEfectivoMes,
+  movimientosDesde,
+  movimientosOrdenados,
+} from '@/lib/core/gastos'
+import { cuotasDelMes, cuotasEntre, proximosMeses } from '@/lib/core/cuotas'
+import { categoriasDelMes } from '@/lib/core/categorias'
+import { promedioMensual, resumenMensual, serieEvolucion } from '@/lib/core/historial'
+import { presupuestoVsReal, resumenPresupuesto } from '@/lib/core/presupuesto'
+import { recorridoDelMes } from '@/lib/core/recorrido'
 import { resumenTope, disponiblePorDia } from '@/lib/core/topes'
-import { fijosPendientes, contadorFijos } from '@/lib/core/fijos'
+import { checklistFijos, fijosPendientes, contadorFijos } from '@/lib/core/fijos'
 import { prediccionDelTope, superaElTope, margenDisponible } from '@/lib/core/prediccion'
 import { formatoARS } from '@/lib/core/dinero'
 import { BarraTope } from '@/components/BarraTope'
@@ -18,19 +28,37 @@ import { MovimientosMes } from '@/components/MovimientosMes'
 import { Badge, Banner, ConMontos, Monto } from '@/components/ds'
 import { CardPlegable } from '@/components/CardPlegable'
 import { BotonPrivado } from '@/components/BotonPrivado'
+import { BloqueCuotas, BloqueFijos, BloquePresupuesto } from '@/components/dashboard/Costado'
+import { DetalleMes } from '@/components/dashboard/DetalleMes'
+import { Evolucion } from '@/components/dashboard/Evolucion'
+import { RecorridoMes, type TopeDelMes } from '@/components/dashboard/RecorridoMes'
 
+/** Desde cuándo mira el histórico completo, igual que el Historial. */
+const INICIO = '2000-01'
+/** Cuántos meses entran en el gráfico de evolución, con el actual. */
+const MESES_EVOLUCION = 6
+
+/**
+ * Este mes. Una sola página con dos disposiciones: las cards plegables del
+ * celular y el dashboard de desktop. Las dos muestran los mismos números, que
+ * se calculan una vez acá; el CSS decide cuál se ve.
+ */
 export default async function HomePage() {
   const mes = mesActual()
   const config = await getConfig()
 
-  // Una sola consulta trae el mes actual + el histórico que necesita la predicción.
+  // Una sola consulta trae todo el histórico, que es lo que mira la evolución.
+  // Todo lo demás recibe `movs`, recortado a la ventana de la predicción: con
+  // el histórico entero la meta daría distinto (ver `movimientosDesde`).
   const desde = sumarMeses(mes, -config.mesesHistorico)
-  const [movs, fijos, compras, tarjetas] = await Promise.all([
-    getMovimientosDesde(desde),
+  const [historico, fijos, compras, tarjetas, plan] = await Promise.all([
+    getMovimientosDesde(INICIO),
     getGastosFijos(),
     getComprasEnCuotas(),
     getTarjetas(),
+    getPlanDelMes(mes),
   ])
+  const movs = movimientosDesde(historico, desde)
 
   // `movs` son los movimientos reales y no se tocan: los fijos se derivan
   // contando movimientos por comercio, y una cuota de un comercio fijo haría
@@ -66,7 +94,7 @@ export default async function HomePage() {
       diaActual: hoy,
     })
   const { prediccion, puntualesMes } = cierre('tarjeta')
-  const { prediccion: prediccionEfectivo } = cierre('efectivo')
+  const { prediccion: prediccionEfectivo, puntualesMes: puntualesEfectivo } = cierre('efectivo')
 
   // Cuánto podés gastar por día: el margen del tope repartido entre los días
   // que quedan, contando hoy.
@@ -108,9 +136,56 @@ export default async function HomePage() {
   const seVaAPasar = superaElTope(prediccion, config.topeTarjetaCentavos)
   const efectivoSePasa = superaElTope(prediccionEfectivo, config.topeEfectivoCentavos)
 
+  // --- Solo desktop -------------------------------------------------------
+  const recorrido = (tope: TopeDelMes['id'], prediccionTope: typeof prediccion) =>
+    recorridoDelMes({
+      movs: conCuotas,
+      mes,
+      tope,
+      diaActual: hoy,
+      mesesHistorico: config.mesesHistorico,
+      prediccion: prediccionTope,
+    })
+  const nombrar = (puntuales: typeof puntualesMes) =>
+    puntuales.map((m) => `${m.comercio} ${formatoARS(m.importeCentavos)}`)
+  const topes: TopeDelMes[] = [
+    {
+      id: 'tarjeta',
+      titulo: 'Tarjeta',
+      resumen: tarjeta,
+      porDia: porDiaTarjeta,
+      prediccion,
+      sePasa: seVaAPasar,
+      fijosPendientes: pendientes,
+      puntuales: nombrar(puntualesMes),
+      desglose: gastoPorTarjeta(conCuotas, tarjetas, mes),
+      puntos: recorrido('tarjeta', prediccion),
+    },
+    {
+      id: 'efectivo',
+      titulo: 'Efectivo y transferencias',
+      resumen: efectivo,
+      porDia: porDiaEfectivo,
+      prediccion: prediccionEfectivo,
+      sePasa: efectivoSePasa,
+      fijosPendientes: 0,
+      puntuales: nombrar(puntualesEfectivo),
+      desglose: [],
+      puntos: recorrido('efectivo', prediccionEfectivo),
+    },
+  ]
+
+  // Con cuotas y cortando en el mes actual, igual que el Historial: el
+  // promedio tiene que dar lo mismo en las dos pantallas.
+  const meses = resumenMensual([...historico, ...cuotasEntre(compras, INICIO, mes)], {
+    mesEnCurso: mes,
+  })
+  // El presupuesto y los fijos, solo con movimientos reales.
+  const filasPresupuesto = presupuestoVsReal(plan, movs, mes, config.umbralCercaPct)
+
   return (
     // `zona-privada`: acá adentro el ojito del encabezado tapa los importes.
-    <div className="zona-privada gap-space-lg flex flex-col">
+    <div data-ancho="completo" className="zona-privada gap-space-lg flex flex-col">
       <header className="gap-space-sm flex items-center">
         <div className="min-w-0 flex-1">
           <h1 className="text-headline-lg-mobile text-on-surface">{nombreMes(mes)}</h1>
@@ -121,106 +196,140 @@ export default async function HomePage() {
         <BotonPrivado />
       </header>
 
-      <div className="gap-space-sm flex flex-col">
-        <BarraTope
-          titulo="Tarjeta"
-          resumen={tarjeta}
-          porDia={porDiaTarjeta}
-          desglose={gastoPorTarjeta(conCuotas, tarjetas, mes)}
-        />
-        <BarraTope
-          titulo="Efectivo y transferencias"
-          resumen={efectivo}
-          porDia={porDiaEfectivo}
-        />
-        {meta && <MetaTarjeta meta={meta} />}
+      <div className="gap-space-lg flex flex-col lg:hidden">
+        <div className="gap-space-sm flex flex-col">
+          <BarraTope
+            titulo="Tarjeta"
+            resumen={tarjeta}
+            porDia={porDiaTarjeta}
+            desglose={gastoPorTarjeta(conCuotas, tarjetas, mes)}
+          />
+          <BarraTope
+            titulo="Efectivo y transferencias"
+            resumen={efectivo}
+            porDia={porDiaEfectivo}
+          />
+          {meta && <MetaTarjeta meta={meta} />}
 
-        <CardPlegable
-          titulo="Cierre estimado"
-          badge={
-            (seVaAPasar || efectivoSePasa) && <Badge tono="atencion">Ojo</Badge>
-          }
-          resumen={
-            prediccion.status === 'temprano' ? (
-              <p className="text-body-sm text-on-surface-variant">{prediccion.mensaje}</p>
-            ) : (
-              <div className="gap-space-xs flex flex-col">
-                <div className="gap-space-sm flex items-baseline justify-between">
-                  <span className="text-body-md text-on-surface-variant">Tarjeta</span>
-                  <Monto tono={seVaAPasar ? 'atencion' : 'neutro'} className="text-headline-md">
-                    {formatoARS(prediccion.normal)}
-                  </Monto>
-                </div>
-                {prediccionEfectivo.status === 'proyeccion' && (
+          <CardPlegable
+            titulo="Cierre estimado"
+            badge={
+              (seVaAPasar || efectivoSePasa) && <Badge tono="atencion">Ojo</Badge>
+            }
+            resumen={
+              prediccion.status === 'temprano' ? (
+                <p className="text-body-sm text-on-surface-variant">{prediccion.mensaje}</p>
+              ) : (
+                <div className="gap-space-xs flex flex-col">
                   <div className="gap-space-sm flex items-baseline justify-between">
-                    <span className="text-body-md text-on-surface-variant">
-                      Efectivo y transferencias
-                    </span>
-                    <Monto tono={efectivoSePasa ? 'atencion' : 'neutro'}>
-                      {formatoARS(prediccionEfectivo.normal)}
+                    <span className="text-body-md text-on-surface-variant">Tarjeta</span>
+                    <Monto tono={seVaAPasar ? 'atencion' : 'neutro'} className="text-headline-md">
+                      {formatoARS(prediccion.normal)}
                     </Monto>
                   </div>
+                  {prediccionEfectivo.status === 'proyeccion' && (
+                    <div className="gap-space-sm flex items-baseline justify-between">
+                      <span className="text-body-md text-on-surface-variant">
+                        Efectivo y transferencias
+                      </span>
+                      <Monto tono={efectivoSePasa ? 'atencion' : 'neutro'}>
+                        {formatoARS(prediccionEfectivo.normal)}
+                      </Monto>
+                    </div>
+                  )}
+                </div>
+              )
+            }
+          >
+            {prediccion.status === 'proyeccion' && (
+              <>
+                <p className="text-body-sm text-on-surface-variant">
+                  <ConMontos>
+                    {`Tarjeta entre ${formatoARS(prediccion.optimista)} y ${formatoARS(prediccion.pesimista)} · ` +
+                      `quedan ${prediccion.diasRestantes} ${prediccion.diasRestantes === 1 ? 'día' : 'días'}`}
+                  </ConMontos>
+                </p>
+                <p className="text-body-sm text-on-surface-variant">
+                  <ConMontos>{`Ritmo ~${formatoARS(prediccion.ritmoDiario)}/día`}</ConMontos>
+                </p>
+                {puntualesMes.length > 0 && (
+                  <p className="text-body-sm text-on-surface-variant">
+                    <ConMontos>
+                      {'Contadas aparte: ' +
+                        puntualesMes
+                          .slice(0, 2)
+                          .map((m) => `${m.comercio} ${formatoARS(m.importeCentavos)}`)
+                          .join(' · ') +
+                        (puntualesMes.length > 2 ? ` · +${puntualesMes.length - 2} más` : '')}
+                    </ConMontos>
+                  </p>
                 )}
-              </div>
-            )
-          }
-        >
-          {prediccion.status === 'proyeccion' && (
-            <>
-              <p className="text-body-sm text-on-surface-variant">
+                {prediccion.puntualesEsperados > 0 && (
+                  <p className="text-body-sm text-on-surface-variant">
+                    <ConMontos>
+                      {`Incluye ~${formatoARS(prediccion.puntualesEsperados)} de compras grandes que solés hacer`}
+                    </ConMontos>
+                  </p>
+                )}
+                {seVaAPasar && (
+                  <p className="text-body-md text-tertiary">
+                    A este ritmo te pasás del tope de tarjeta.
+                  </p>
+                )}
+              </>
+            )}
+
+            {efectivoSePasa && (
+              <p className="text-body-md text-tertiary">
+                A este ritmo te pasás del tope de efectivo.
+              </p>
+            )}
+
+            {pendientes > 0 && (
+              <Banner icono="event_repeat">
                 <ConMontos>
-                  {`Tarjeta entre ${formatoARS(prediccion.optimista)} y ${formatoARS(prediccion.pesimista)} · ` +
-                    `quedan ${prediccion.diasRestantes} ${prediccion.diasRestantes === 1 ? 'día' : 'días'}`}
+                  {`Incluye ${formatoARS(pendientes)} de fijos pendientes · ` +
+                    `${fijosContador.pendientes + fijosContador.parciales} sin pagar.`}
                 </ConMontos>
-              </p>
-              <p className="text-body-sm text-on-surface-variant">
-                <ConMontos>{`Ritmo ~${formatoARS(prediccion.ritmoDiario)}/día`}</ConMontos>
-              </p>
-              {puntualesMes.length > 0 && (
-                <p className="text-body-sm text-on-surface-variant">
-                  <ConMontos>
-                    {'Contadas aparte: ' +
-                      puntualesMes
-                        .slice(0, 2)
-                        .map((m) => `${m.comercio} ${formatoARS(m.importeCentavos)}`)
-                        .join(' · ') +
-                      (puntualesMes.length > 2 ? ` · +${puntualesMes.length - 2} más` : '')}
-                  </ConMontos>
-                </p>
-              )}
-              {prediccion.puntualesEsperados > 0 && (
-                <p className="text-body-sm text-on-surface-variant">
-                  <ConMontos>
-                    {`Incluye ~${formatoARS(prediccion.puntualesEsperados)} de compras grandes que solés hacer`}
-                  </ConMontos>
-                </p>
-              )}
-              {seVaAPasar && (
-                <p className="text-body-md text-tertiary">
-                  A este ritmo te pasás del tope de tarjeta.
-                </p>
-              )}
-            </>
-          )}
+              </Banner>
+            )}
+          </CardPlegable>
+        </div>
 
-          {efectivoSePasa && (
-            <p className="text-body-md text-tertiary">
-              A este ritmo te pasás del tope de efectivo.
-            </p>
-          )}
-
-          {pendientes > 0 && (
-            <Banner icono="event_repeat">
-              <ConMontos>
-                {`Incluye ${formatoARS(pendientes)} de fijos pendientes · ` +
-                  `${fijosContador.pendientes + fijosContador.parciales} sin pagar.`}
-              </ConMontos>
-            </Banner>
-          )}
-        </CardPlegable>
+        <MovimientosMes movimientos={delMes} />
       </div>
 
-      <MovimientosMes movimientos={delMes} />
+      <div className="gap-space-md hidden flex-col lg:flex">
+        <RecorridoMes topes={topes} meta={meta && <MetaAbierta meta={meta} />} />
+        <DetalleMes
+          movimientos={delMes}
+          categorias={categoriasDelMes({
+            movs: conCuotas,
+            mes,
+            diaActual: hoy,
+            mesesHistorico: config.mesesHistorico,
+          })}
+          evolucion={
+            // Con un solo mes no hay evolución que dibujar.
+            meses.length >= 2 && (
+              <Evolucion
+                datos={serieEvolucion(meses.slice(0, MESES_EVOLUCION))}
+                promedio={promedioMensual(meses)}
+              />
+            )
+          }
+          costado={
+            <>
+              <BloquePresupuesto
+                filas={filasPresupuesto}
+                resumen={resumenPresupuesto(filasPresupuesto)}
+              />
+              <BloqueFijos filas={checklistFijos(fijos, movs, mes)} pendiente={pendientes} />
+              <BloqueCuotas meses={proximosMeses(compras, sumarMeses(mes, 1), 3)} />
+            </>
+          }
+        />
+      </div>
     </div>
   )
 }

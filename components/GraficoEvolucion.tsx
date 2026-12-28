@@ -13,6 +13,7 @@ import {
 import type { PuntoEvolucion } from '@/lib/core/historial'
 import { formatoARS } from '@/lib/core/dinero'
 import { nombreMes } from '@/lib/core/fechas'
+import { Privado } from '@/components/ds'
 
 /**
  * Evolución del gasto mes a mes. UNA sola serie: el total del mes.
@@ -28,7 +29,7 @@ import { nombreMes } from '@/lib/core/fechas'
  */
 
 /** "2026-09" -> "sep" — en el eje no entra el mes completo. */
-function etiquetaCorta(mes: string): string {
+export function etiquetaCorta(mes: string): string {
   return nombreMes(mes).slice(0, 3).toLowerCase()
 }
 
@@ -41,7 +42,8 @@ function tickPlata(centavos: number): string {
   return String(Math.round(pesos))
 }
 
-function Tooltipcito({
+/** El globo de un mes. Lo comparte el gráfico del dashboard (`GraficoMeses`). */
+export function GloboMes({
   active,
   payload,
   label,
@@ -60,11 +62,15 @@ function Tooltipcito({
         {punto.enCurso && ' · en curso'}
       </p>
       <p className="text-label-numeric text-on-surface mt-1 tabular-nums">
-        {formatoARS(punto.total)}
+        <Privado>{formatoARS(punto.total)}</Privado>
       </p>
       <ul className="text-body-sm text-on-surface-variant mt-1 space-y-0.5 tabular-nums">
-        <li>Tarjeta {formatoARS(punto.tarjeta)}</li>
-        <li>Efectivo y transf. {formatoARS(punto.efectivo)}</li>
+        <li>
+          Tarjeta <Privado>{formatoARS(punto.tarjeta)}</Privado>
+        </li>
+        <li>
+          Efectivo y transf. <Privado>{formatoARS(punto.efectivo)}</Privado>
+        </li>
       </ul>
     </div>
   )
@@ -102,7 +108,7 @@ export function GraficoEvolucion({ datos }: { datos: PuntoEvolucion[] }) {
               tick={{ fill: 'var(--color-on-surface-variant)', fontSize: 11 }}
             />
             <Tooltip
-              content={<Tooltipcito />}
+              content={<GloboMes />}
               cursor={{ fill: 'var(--color-surface-container-high)' }}
             />
             <Bar dataKey="total" maxBarSize={24} radius={[4, 4, 0, 0]}>

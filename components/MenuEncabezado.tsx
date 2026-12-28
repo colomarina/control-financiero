@@ -2,22 +2,12 @@
 
 import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useFormStatus } from 'react-dom'
-import { cerrarSesion } from '@/app/actions/auth'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { BotonSalir } from '@/components/BotonSalir'
 import { Icono } from '@/components/Icono'
 import { Separador } from '@/components/ds'
+import { MENU_CELULAR } from '@/components/secciones'
 import { cn } from '@/lib/utils'
-
-/**
- * Lo que se usa poco va en el menú del encabezado; lo de todos los días, en la
- * bottom-nav. Config se toca un par de veces por año y el simulador es una
- * consulta puntual: los dos quedan a dos toques desde cualquier pantalla.
- */
-const OPCIONES = [
-  { href: '/simular', etiqueta: 'Simulador', icono: 'calculate' },
-  { href: '/config', etiqueta: 'Configuración', icono: 'settings' },
-] as const
 
 const claseOpcion = cn(
   'px-space-sm gap-space-sm text-body-md flex min-h-11 w-full items-center rounded-lg py-2',
@@ -52,22 +42,10 @@ function ContenidoOpcion({
   )
 }
 
-/** Cerrar sesión es un form (la action borra la cookie); acusa con su propio spinner. */
-function BotonSalir() {
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" disabled={pending} className={cn(claseOpcion, 'text-on-surface-variant')}>
-      <Icono
-        nombre={pending ? 'progress_activity' : 'logout'}
-        className={cn('text-[20px]', pending && 'animate-spin')}
-      />
-      {pending ? 'Saliendo…' : 'Cerrar sesión'}
-    </button>
-  )
-}
-
 /**
- * El menú desplegable del encabezado.
+ * El menú desplegable del encabezado, con lo que se usa poco: Config se toca
+ * un par de veces por año y el simulador es una consulta puntual. Lo de todos
+ * los días va en la bottom-nav.
  *
  * No se cierra al tocar una opción: así se ve el spinner mientras llega la
  * pantalla. Se cierra solo al cambiar de ruta, porque el `key={pathname}`
@@ -90,7 +68,7 @@ export function MenuEncabezado() {
 
       <PopoverContent align="end" sideOffset={8} className="w-56 gap-0 p-1">
         <nav aria-label="Más opciones">
-          {OPCIONES.map((o) => (
+          {MENU_CELULAR.map((o) => (
             <Link
               key={o.href}
               href={o.href}
@@ -104,9 +82,7 @@ export function MenuEncabezado() {
 
         {/* Separado del resto: que no se toque sin querer. */}
         <Separador />
-        <form action={cerrarSesion}>
-          <BotonSalir />
-        </form>
+        <BotonSalir className={cn(claseOpcion, 'text-on-surface-variant')} />
       </PopoverContent>
     </Popover>
   )

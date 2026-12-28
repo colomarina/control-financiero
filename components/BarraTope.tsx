@@ -7,13 +7,13 @@ import { LogoRed } from '@/components/LogoRed'
 import { Icono } from '@/components/Icono'
 
 /** El semáforo del design system aplicado al estado de un tope. */
-const TONO: Record<EstadoTope, Semaforo> = {
+export const TONO_TOPE: Record<EstadoTope, Semaforo> = {
   ok: 'ok',
   cerca: 'atencion',
   excedido: 'mal',
 }
 
-const LEYENDA: Record<EstadoTope, string> = {
+export const LEYENDA_TOPE: Record<EstadoTope, string> = {
   ok: 'Vas bien',
   cerca: 'Cerca',
   excedido: 'Excedido',
@@ -41,12 +41,12 @@ export function BarraTope({
 }) {
   const { gastado, tope, restante, estado, porcentajeBarra } = resumen
   const sinTope = tope <= 0
-  const tono = TONO[estado]
+  const tono = TONO_TOPE[estado]
 
   return (
     <CardPlegable
       titulo={titulo}
-      badge={!sinTope && <Badge tono={tono}>{LEYENDA[estado]}</Badge>}
+      badge={!sinTope && <Badge tono={tono}>{LEYENDA_TOPE[estado]}</Badge>}
       resumen={
         <>
           <p className="gap-space-xs text-body-sm text-on-surface-variant flex items-baseline">
