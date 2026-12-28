@@ -20,7 +20,8 @@ rojo para excedido. Tipografía **Geist**.
 
 - **Dark mode siempre** (`<html class="dark">`). No hay tema claro por ahora.
 - **Mobile-first**: diseñar para pantalla de celular vertical. Contenedor principal centrado,
-  ancho máximo tipo `max-w-md`.
+  ancho máximo tipo `max-w-md`. Desde 1024 px (`lg`) una pantalla puede tener su propio layout
+  de desktop; la que no lo tiene conserva la columna.
 - **Jerarquía por superficie, no por bordes**: los niveles se distinguen con tonos de
   `surface-container-*`, no con líneas. Usar bordes solo para separadores finos.
 - **Los números son protagonistas**: importes con tipografía tabular/numérica y peso medio.
@@ -174,7 +175,10 @@ solo (`FormGasto`).
 - **Header** fijo arriba (`fixed top-0`), con `backdrop-blur`, logo + título de pantalla
   + selector de período (mes) + avatar.
 - **Bottom-nav** fija abajo (`fixed bottom-0`), con `backdrop-blur`, 4 tabs
-  (Este mes / Presupuesto / Fijos / Config) y hueco central para el FAB.
+  (Este mes / Presupuesto / Fijos / Historial) y hueco central para el FAB.
+- **Barra lateral** (`NavLateral`), solo desde `lg`: fija a la izquierda, `w-56`, sobre
+  `surface-container-low`. Reemplaza al header, la bottom-nav y el FAB. La sección actual va en
+  `primary` sobre `surface-container-high`.
 - Respetar `pt-safe` / `pb-safe` (safe areas del celular).
 
 ---
@@ -194,7 +198,8 @@ Tamaños típicos: 18–22px en UI, 28px en el FAB.
   diseño se está saliendo del sistema: preguntar, no inventar un hex nuevo.
 - Todo importe → clase `label-numeric` o `display-currency`, nunca fuente normal.
 - Estados siempre por semáforo (verde/ámbar/rojo) según la tabla de arriba.
-- Mobile-first: construir para celular; nada de layouts que asuman desktop.
+- Mobile-first: construir primero para celular. El layout de desktop se suma con `lg:` y `xl:`,
+  nunca con otra ruta ni detectando el dispositivo, y no puede cambiar cómo se ve el celular.
 - Respetar safe areas (`pt-safe`, `pb-safe`) en header y bottom-nav.
 - Generar **componentes React con shadcn/ui**, no HTML plano con `onclick` inline.
   El mockup HTML es referencia visual, no código a copiar.

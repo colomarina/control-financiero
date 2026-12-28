@@ -3,6 +3,7 @@ import type { MovimientoDetalle } from '@/lib/schemas/movimiento'
 import type { GastoFijoDetalle } from '@/lib/schemas/gastoFijo'
 import type { Tarjeta } from '@/lib/schemas/tarjeta'
 import type { Cuota } from './cuotas'
+import { movimientosDesde } from './gastos'
 import { metaDelMes, comerciosParaPasar } from './meta'
 
 const T = {
@@ -67,6 +68,27 @@ const base = {
 }
 
 describe('metaDelMes', () => {
+  it('con el histórico recortado, un pago viejo no cambia la meta', () => {
+    const fijos: GastoFijoDetalle[] = [
+      {
+        id: '00000000-0000-4000-8000-0000000000f1',
+        comercioId: C.netflix,
+        comercio: 'Netflix',
+        estimadoCentavos: 500_000,
+        activo: true,
+        pagosEsperados: 1,
+      } as GastoFijoDetalle,
+    ]
+    const viejo = mov({ fecha: '2025-11-05', comercioId: C.netflix, comercio: 'Netflix' })
+    const todo = [viejo, ...base.movsReales]
+    const hoy = metaDelMes({ ...base, fijos })
+    // Sin recortar sí cambia: es el motivo por el que existe el recorte.
+    expect(metaDelMes({ ...base, fijos, movsReales: todo })).not.toEqual(hoy)
+    expect(
+      metaDelMes({ ...base, fijos, movsReales: movimientosDesde(todo, '2026-08') }),
+    ).toEqual(hoy)
+  })
+
   it('sin mínimo o sin tarjetas que sumen, no hay meta', () => {
     expect(metaDelMes({ ...base, minimo: 0 })).toBeNull()
     expect(metaDelMes({ ...base, tarjetas: [tarjetas[2]] })).toBeNull()

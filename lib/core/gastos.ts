@@ -29,6 +29,18 @@ export function movimientosDelMes(
   return movs.filter((m) => mesDe(m.fecha) === mes)
 }
 
+/**
+ * Los movimientos de `desde` en adelante.
+ *
+ * El Home trae todo el histórico para el gráfico de evolución, pero la meta
+ * del banco no lo puede recibir: busca con qué tarjeta se pagó cada comercio
+ * en **toda** la lista, y un fijo pagado con Santander hace un año empezaría a
+ * sumar. Lo que mira el mes recibe la lista recortada con esto.
+ */
+export function movimientosDesde(movs: MovimientoDetalle[], desde: Mes): MovimientoDetalle[] {
+  return movs.filter((m) => mesDe(m.fecha) >= desde)
+}
+
 /** Total gastado en el mes, sin importar cómo se pagó. */
 export function gastoTotalMes(movs: MovimientoDetalle[], mes: Mes): number {
   return sumar(...movimientosDelMes(movs, mes).map((m) => m.importeCentavos))

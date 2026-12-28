@@ -294,7 +294,7 @@ export const botonSecundario =
 export const etiqueta = 'text-label-caps text-on-surface-variant uppercase'
 
 /** Un importe formateado adentro de un texto: "$1.500" o "-$1.500,50". */
-const IMPORTE_EN_TEXTO = /(-?\$\d[\d.]*(?:,\d{2})?)/
+const IMPORTE_EN_TEXTO = /(-?\$\d+(?:\.\d{3})*(?:,\d{2})?)/
 
 /**
  * Un importe que el modo privado del Home tapa con `$ ***`.

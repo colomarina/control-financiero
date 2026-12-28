@@ -6,6 +6,7 @@ import { FORMAS_PAGO, ETIQUETA_FORMA_PAGO } from '@/lib/schemas/movimiento'
 import { Card, campo, botonSecundario } from '@/components/ds'
 import { CampoSelect } from '@/components/CampoSelect'
 import { Icono } from '@/components/Icono'
+import { cn } from '@/lib/utils'
 
 /**
  * El bloque de filtros de movimientos: texto libre arriba, y abajo una fila
@@ -41,6 +42,7 @@ export function FiltrosMovimientos({
   tarjetas = [],
   meses,
   destacada = false,
+  enFila = false,
 }: {
   valor: Filtros
   onCambio: (filtros: Filtros) => void
@@ -52,12 +54,17 @@ export function FiltrosMovimientos({
   meses?: Mes[]
   /** Un fondo más claro, para cuando el bloque vive adentro de una `Seccion`. */
   destacada?: boolean
+  /** Desktop: todo en una fila y sin card propia, para ir adentro de otra. */
+  enFila?: boolean
 }) {
   const poner = (parcial: Partial<Filtros>) => onCambio({ ...valor, ...parcial })
 
   return (
-    <Card destacada={destacada} className="gap-space-sm">
-      <div className="relative">
+    <Card
+      destacada={destacada}
+      className={cn('gap-space-sm', enFila && 'flex-row flex-wrap bg-transparent p-0 shadow-none')}
+    >
+      <div className={cn('relative', enFila && 'min-w-52 flex-1 *:[input]:h-full')}>
         <span className="text-on-surface-variant pointer-events-none absolute inset-y-0 left-3 grid place-items-center">
           <Icono nombre="search" className="text-[20px]" />
         </span>
@@ -72,7 +79,7 @@ export function FiltrosMovimientos({
         />
       </div>
 
-      <div className="gap-space-xs flex flex-col">
+      <div className={cn('gap-space-xs flex flex-col', enFila && 'gap-space-sm flex-2 flex-row *:flex-1')}>
         <CampoSelect
           variante="filtro"
           icono="sell"

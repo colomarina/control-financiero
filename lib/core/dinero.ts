@@ -51,6 +51,22 @@ export function formatoARS(centavos: number): string {
   return `${negativo ? '-' : ''}$${conMiles}${decimales}`
 }
 
+/**
+ * Un importe corto para los gráficos: "$2,46 M", "$800 mil". Redondea, así que
+ * nunca reemplaza al importe exacto: va donde ese importe también está.
+ */
+export function formatoCorto(centavos: number): string {
+  const pesos = Math.round(centavos / 100)
+  const signo = pesos < 0 ? '-' : ''
+  const abs = Math.abs(pesos)
+  if (abs >= 999_500) {
+    const millones = Math.round(abs / 10_000) / 100
+    return `${signo}$${String(millones).replace('.', ',')} M`
+  }
+  if (abs >= 1_000) return `${signo}$${Math.round(abs / 1_000)} mil`
+  return `${signo}$${abs}`
+}
+
 /** Suma defensiva: mantiene todo en enteros. */
 export function sumar(...centavos: number[]): number {
   return centavos.reduce((a, b) => a + b, 0)

@@ -375,3 +375,8 @@ html[data-privado] .zona-privada .privado-valor {
 html[data-privado] .zona-privada .privado-mascara {
   display: inline;
 }
+
+/* Los importes dibujados en un gráfico: en un SVG no entra la máscara. */
+html[data-privado] .zona-privada .dato-privado {
+  visibility: hidden;
+}

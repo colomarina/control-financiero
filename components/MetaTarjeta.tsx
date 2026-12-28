@@ -1,6 +1,6 @@
 import type { EstadoMeta, Meta } from '@/lib/core/meta'
 import { formatoARS, porcentaje } from '@/lib/core/dinero'
-import { Barra, Badge, ConMontos, Monto, type Semaforo } from '@/components/ds'
+import { Barra, Badge, Card, ConMontos, Monto, type Semaforo } from '@/components/ds'
 import { CardPlegable } from '@/components/CardPlegable'
 
 /**
@@ -25,42 +25,34 @@ const BADGE: Record<EstadoMeta, string> = {
   'no-llega': 'No llega',
 }
 
-/**
- * La meta mínima de consumo con tarjeta, en el Home. La lógica entera vive en
- * `metaDelMes` (`lib/core/meta.ts`); acá solo se pinta. La barra mide lo
- * comprometido —gastado más los débitos que faltan— contra el mínimo.
- *
- * Cerrada muestra lo único que sirve en el momento de pagar: cuánto falta y
- * cuánto por día hasta el cierre. Abierta, el porqué en una línea y, si hace
- * falta, qué pasar a la tarjeta. Nada de párrafos: se lee parado en la caja.
- */
-export function MetaTarjeta({ meta }: { meta: Meta }) {
+/** Lo que sirve en el momento de pagar: cuánto falta y cuánto por día. */
+function ResumenMeta({ meta }: { meta: Meta }) {
   const tono = TONO[meta.estado]
   const pct = porcentaje(meta.comprometido, meta.minimo)
-
   return (
-    <CardPlegable
-      titulo={`Meta ${meta.banco}`}
-      badge={<Badge tono={tono}>{BADGE[meta.estado]}</Badge>}
-      resumen={
-        <>
-          <p className="gap-space-xs text-body-sm text-on-surface-variant flex items-baseline">
-            <Monto tono={tono} className="text-headline-md">
-              {formatoARS(meta.gastado)}
-            </Monto>
-            <ConMontos>{`de ${formatoARS(meta.minimo)}`}</ConMontos>
-          </p>
-          <Barra
-            porcentaje={pct}
-            tono={tono}
-            etiqueta={`Meta ${meta.banco}: ${Math.round(pct)}% del mínimo`}
-          />
-          <p className="text-body-md text-on-surface">
-            <ConMontos>{meta.titulo}</ConMontos>
-          </p>
-        </>
-      }
-    >
+    <>
+      <p className="gap-space-xs text-body-sm text-on-surface-variant flex items-baseline">
+        <Monto tono={tono} className="text-headline-md">
+          {formatoARS(meta.gastado)}
+        </Monto>
+        <ConMontos>{`de ${formatoARS(meta.minimo)}`}</ConMontos>
+      </p>
+      <Barra
+        porcentaje={pct}
+        tono={tono}
+        etiqueta={`Meta ${meta.banco}: ${Math.round(pct)}% del mínimo`}
+      />
+      <p className="text-body-md text-on-surface">
+        <ConMontos>{meta.titulo}</ConMontos>
+      </p>
+    </>
+  )
+}
+
+/** El porqué y, si hace falta, qué pasar a la tarjeta. */
+function DetalleMeta({ meta }: { meta: Meta }) {
+  return (
+    <>
       <p className="text-body-sm text-on-surface-variant">
         <ConMontos>{meta.detalle}</ConMontos>
       </p>
@@ -76,6 +68,45 @@ export function MetaTarjeta({ meta }: { meta: Meta }) {
           </ConMontos>
         </p>
       )}
+    </>
+  )
+}
+
+function BadgeMeta({ meta }: { meta: Meta }) {
+  return <Badge tono={TONO[meta.estado]}>{BADGE[meta.estado]}</Badge>
+}
+
+/** La misma meta en el dashboard de desktop: con lugar, no hace falta plegarla. */
+export function MetaAbierta({ meta }: { meta: Meta }) {
+  return (
+    <Card>
+      <div className="gap-space-sm flex items-center">
+        <h2 className="text-headline-sm text-on-surface flex-1">Meta {meta.banco}</h2>
+        <BadgeMeta meta={meta} />
+      </div>
+      <ResumenMeta meta={meta} />
+      <DetalleMeta meta={meta} />
+    </Card>
+  )
+}
+
+/**
+ * La meta mínima de consumo con tarjeta, en el Home. La lógica entera vive en
+ * `metaDelMes` (`lib/core/meta.ts`); acá solo se pinta. La barra mide lo
+ * comprometido —gastado más los débitos que faltan— contra el mínimo.
+ *
+ * Cerrada muestra lo único que sirve en el momento de pagar: cuánto falta y
+ * cuánto por día hasta el cierre. Abierta, el porqué en una línea y, si hace
+ * falta, qué pasar a la tarjeta. Nada de párrafos: se lee parado en la caja.
+ */
+export function MetaTarjeta({ meta }: { meta: Meta }) {
+  return (
+    <CardPlegable
+      titulo={`Meta ${meta.banco}`}
+      badge={<BadgeMeta meta={meta} />}
+      resumen={<ResumenMeta meta={meta} />}
+    >
+      <DetalleMeta meta={meta} />
     </CardPlegable>
   )
 }
