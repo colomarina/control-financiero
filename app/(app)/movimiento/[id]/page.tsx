@@ -13,6 +13,7 @@ import {
 import { umbralesPuntual } from '@/lib/core/puntuales'
 import { getTarjetas } from '@/lib/db/tarjetas'
 import { tarjetasParaCargar } from '@/lib/core/tarjetas'
+import { BotonVolver } from '@/components/BotonVolver'
 import { FormGasto } from '@/components/FormGasto'
 
 /**
@@ -47,7 +48,8 @@ export default async function EditarMovimientoPage({
 
   return (
     <div className="gap-space-lg flex flex-col">
-      <header>
+      <header className="flex flex-col items-start">
+        <BotonVolver />
         <h1 className="text-headline-lg-mobile text-on-surface">Editar gasto</h1>
         <p className="text-body-sm text-on-surface-variant">
           Los cambios se reflejan en los topes y en la predicción del mes.

@@ -579,6 +579,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   - En un alta arranca enfocado (`autoFocus`). En iPhone igual hace falta tocar el monto: Safari
     no abre el teclado sin un toque. Al editar no se enfoca solo, para no tapar el resto.
   - Enter cierra el teclado en vez de mandar el formulario a medio llenar.
+- **Guardar siempre a la vista** en `FormGasto`: estaba al final del scroll y rompía los 3 taps.
+  Apagado, el botón dice qué falta ("Falta el importe").
+- **Cuotas es un renglón de Forma de pago**, no una card: casi siempre es 1. Se ve con cualquier forma
+  de pago porque el valor viaja siempre, y escondido se guardaría un plan sin que nadie lo vea.
 - **"Compra puntual" lleva una ⓘ con popover** que explica qué es. Popover y no tooltip:
   en el celular no hay hover.
 - **PWA** (etapa 5, primera parte): `app/manifest.ts`, `public/sw.js` + `RegistrarSW`, e
@@ -613,7 +617,9 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     `cerrarMes` recalcula contra la base y mira esos ids antes de rechazar.
   - `FormCierre` congela sus props al montar. Con las props vivas, la revalidación mostraría "No
     queda nada para cerrar" justo antes de volver.
-  - `data-tarea` en una pantalla esconde la bottom-nav y el FAB: el botón principal ocupa ese lugar.
+  - `data-tarea` en una pantalla esconde la bottom-nav y el FAB: el botón principal ocupa ese lugar,
+    con `BarraAccion`. Lo usan el cierre y `FormGasto` (cargar y editar). Sin bottom-nav, la pantalla
+    lleva su salida arriba (`BotonVolver`).
 - **Dashboard de desktop** (`components/dashboard/`, spec en
   `docs/superpowers/specs/2026-12-28-desktop-design.md`). Es la misma página del Home: los
   números se calculan una vez y el CSS elige entre las cards del celular y el dashboard.

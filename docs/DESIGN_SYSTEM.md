@@ -140,6 +140,9 @@ Glow opcional en el relleno con `shadow-[0_0_12px_rgba(16,185,129,0.5)]`.
 `bg-primary text-on-primary rounded-lg` + `active:scale-95 transition-transform`.
 Botón secundario: `bg-surface-container text-on-surface`.
 
+En una pantalla de tarea (`data-tarea`) va adentro de `BarraAccion`: fijo abajo en el celular, en el
+lugar de la bottom-nav. Apagado, dice qué falta en vez de quedar en gris sin explicación.
+
 ### FAB (cargar gasto)
 Círculo `w-14 h-14 rounded-full bg-primary-container text-on-primary`, fijo, centrado
 sobre la bottom-nav, con sombra de acento.

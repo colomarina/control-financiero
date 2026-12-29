@@ -26,6 +26,7 @@ import {
   campo,
   etiqueta,
 } from '@/components/ds'
+import { BarraAccion } from '@/components/BarraAccion'
 import { Icono } from '@/components/Icono'
 import { cn } from '@/lib/utils'
 
@@ -233,32 +234,30 @@ export function FormCierre(props: {
         </Card>
 
         {/* En el celular ocupa el lugar de la bottom-nav (`data-tarea`). */}
-        <div className="border-surface-container-high bg-surface-container-low pb-safe fixed inset-x-0 bottom-0 z-40 border-t lg:static lg:border-0 lg:bg-transparent">
-          <div className="px-margin-mobile mx-auto max-w-md py-3 lg:max-w-none lg:p-0">
-            <button
-              type="submit"
-              disabled={ocupado || bloqueo !== null}
-              className={cn(
-                botonPrimario,
-                'tabular-nums',
-                bloqueo && 'bg-surface-container-high text-on-surface-variant disabled:opacity-100',
-                !sola && 'lg:ml-auto lg:w-80',
-              )}
-            >
-              {ocupado ? (
-                <>
-                  <Icono nombre="progress_activity" className="animate-spin text-[20px]" />
-                  Cargando…
-                </>
-              ) : (
-                (bloqueo ??
-                (sola
-                  ? `Cargar ${total}`
-                  : `Cargar ${marcadas.length === 1 ? '1 gasto' : `${marcadas.length} gastos`} · ${total}`))
-              )}
-            </button>
-          </div>
-        </div>
+        <BarraAccion>
+          <button
+            type="submit"
+            disabled={ocupado || bloqueo !== null}
+            className={cn(
+              botonPrimario,
+              'tabular-nums',
+              bloqueo && 'bg-surface-container-high text-on-surface-variant disabled:opacity-100',
+              !sola && 'lg:ml-auto lg:w-80',
+            )}
+          >
+            {ocupado ? (
+              <>
+                <Icono nombre="progress_activity" className="animate-spin text-[20px]" />
+                Cargando…
+              </>
+            ) : (
+              (bloqueo ??
+              (sola
+                ? `Cargar ${total}`
+                : `Cargar ${marcadas.length === 1 ? '1 gasto' : `${marcadas.length} gastos`} · ${total}`))
+            )}
+          </button>
+        </BarraAccion>
       </form>
     </MarcoCierre>
   )
