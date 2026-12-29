@@ -314,6 +314,9 @@ export function FormGasto({
       <input type="hidden" name="comercioId" value={comercioId} />
       <input type="hidden" name="formaPago" value={formaPago} />
       <input type="hidden" name="tarjetaId" value={tarjetaId} />
+      {/* El banco ya no se carga: lo dice la tarjeta. Al editar viaja el que
+          tenía el gasto, o guardar cualquier otro cambio lo borraría. */}
+      <input type="hidden" name="banco" value={base?.banco ?? ''} />
 
       {/* El importe es el protagonista. El valor viaja como texto ('1.500,50')
           porque la action lo parsea con `parsearImporte`. Con 2+ cuotas es el
@@ -587,27 +590,14 @@ export function FormGasto({
       )}
 
       <Card>
-        <div className="gap-space-sm grid grid-cols-2">
-          <div className="gap-space-xs flex flex-col">
-            <TituloCard>Fecha</TituloCard>
-            <CampoFecha
-              key={versionFecha}
-              name="fecha"
-              defaultValue={base?.fecha ?? hoy}
-              onChange={setFecha}
-            />
-          </div>
-          <div className="gap-space-xs flex flex-col">
-            <TituloCard>Banco</TituloCard>
-            <input
-              name="banco"
-              aria-label="Banco"
-              placeholder="Opcional"
-              autoComplete="off"
-              defaultValue={base?.banco ?? ''}
-              className={campo}
-            />
-          </div>
+        <div className="gap-space-xs flex flex-col">
+          <TituloCard>Fecha</TituloCard>
+          <CampoFecha
+            key={versionFecha}
+            name="fecha"
+            defaultValue={base?.fecha ?? hoy}
+            onChange={setFecha}
+          />
         </div>
 
         <div className="gap-space-xs mt-space-sm flex flex-col">
