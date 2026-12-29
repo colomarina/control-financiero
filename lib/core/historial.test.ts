@@ -122,7 +122,7 @@ describe('promedioMensual', () => {
 })
 
 describe('variacionContraMesAnterior', () => {
-  const filas = resumenMensual(movs, { mesEnCurso: '2026-09' })
+  const filas = resumenMensual(movs, { mesEnCurso: '2026-10' })
 
   it('calcula la caída respecto del mes previo', () => {
     // Septiembre 300.000 contra agosto 1.000.000 => -70%
@@ -131,6 +131,11 @@ describe('variacionContraMesAnterior', () => {
 
   it('es 0 cuando no cambió', () => {
     expect(variacionContraMesAnterior(filas, '2026-08')).toBe(0)
+  })
+
+  it('devuelve null para el mes en curso: está incompleto', () => {
+    const enCurso = resumenMensual(movs, { mesEnCurso: '2026-09' })
+    expect(variacionContraMesAnterior(enCurso, '2026-09')).toBeNull()
   })
 
   it('devuelve null para el mes más viejo', () => {

@@ -418,7 +418,7 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
     una sección nueva se agrega ahí.
   - Las filas que navegan llevan `active:` además de `hover:`: en el celular no hay
     hover y el destello al tocar es el único acuse antes del esqueleto.
-- **Config e Historial son secciones plegables** (`Seccion`). Son las dos pantallas
+- **Config e Historial son secciones plegables** (`Seccion`; Historial, solo en el celular). Son las dos pantallas
   de bloques largos: abiertos obligan a scrollear tres o cuatro pantallas, plegados
   entran de una y el contador del encabezado adelanta qué hay adentro. En cada una
   arranca abierta la sección que más se usa (Catálogo y Mes a mes).
@@ -634,6 +634,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   - **Ya pasado y se va a pasar son cosas distintas**: haberse pasado del tope es un hecho (rojo, "Ya te
     pasaste $X"); que el cierre lo supere, una proyección (ámbar, "A este ritmo te pasás"). El texto
     usa `porcentajeUsado`, sin recortar; `porcentajeBarra` es solo para el ancho.
+  - **El Historial en desktop reusa estas piezas**: `BarrasMeses` y `BloqueMovimientos` (filtros en fila
+    + tabla), que es uno solo para las dos pantallas; con `meses` suma ese filtro y la fecha entera.
+  - La variación contra el mes anterior va **en neutro**, y el mes en curso no tiene:
+    `variacionContraMesAnterior` devuelve `null`. El promedio se dice en el texto, no al lado de la línea.
   - Los gráficos se montan solo en desktop (`useEsDesktop`), así el celular no baja Recharts.
   - Un importe dibujado en un SVG lleva la clase `dato-privado`, que el ojito oculta. En los
     ejes va en `tick`: el `className` del eje no llega a los textos.
