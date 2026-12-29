@@ -157,10 +157,20 @@ export function simularGasto(args: {
         `(~${formatoEstimado(disponiblePorDia(queda, diasConHoy))} por día).`,
     })
   } else {
+    // `margen` se corta en cero, así que no alcanza para contar el exceso: con
+    // el tope ya pasado hay que sumar lo que venía de antes. Es el mismo número
+    // que el "Te pasaste" del Home, sin los fijos que faltan.
+    const pasado = gastado - topeMonto
+    const libre = topeMonto - gastado - pendientes
     motivos.push({
       tono: 'mal',
       tema: NOMBRE_TOPE[tope],
-      texto: `Te quedan ${$(margen)}: con este gasto te pasás ${$(monto - margen)} del tope.`,
+      texto:
+        pasado > 0
+          ? `Ya te pasaste ${$(pasado)}. Con este gasto serían ${$(pasado + monto)}.`
+          : libre < 0
+            ? `Lo que queda ya es de los fijos sin pagar: con este gasto te pasás ${$(monto - libre)} del tope.`
+            : `Te quedan ${$(margen)}: con este gasto te pasás ${$(monto - margen)} del tope.`,
     })
   }
 

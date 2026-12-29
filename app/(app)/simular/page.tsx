@@ -4,8 +4,9 @@ import { getGastosFijos } from '@/lib/db/gastosFijos'
 import { getComprasEnCuotas } from '@/lib/db/cuotas'
 import { getTarjetas } from '@/lib/db/tarjetas'
 import { getPlanDelMes } from '@/lib/db/presupuesto'
+import { tarjetaMasUsada } from '@/lib/core/tarjetas'
 import { getComercios } from '@/lib/db/comercios'
-import { diaActual, hoyISO, mesActual, sumarMeses } from '@/lib/core/fechas'
+import { diaActual, hoyISO, mesActual, mesDe, sumarMeses } from '@/lib/core/fechas'
 import { cuotasDelMes } from '@/lib/core/cuotas'
 import { parsearImporte } from '@/lib/core/dinero'
 import {
@@ -57,7 +58,11 @@ export default async function SimularPage({ searchParams }: PageProps<'/simular'
   ]
 
   const montoTexto = leer('monto')
-  const medioTexto = leer('medio') || medios[0]?.valor || 'efectivo'
+  // Arranca en la misma tarjeta que Cargar: la más usada de los dos últimos meses.
+  const recientes = movs.filter((m) => mesDe(m.fecha) >= sumarMeses(mes, -1))
+  const habitual = tarjetaMasUsada(recientes, tarjetas)
+  const medioTexto =
+    leer('medio') || (habitual ? valorDeMedio({ tipo: 'tarjeta', tarjetaId: habitual }) : 'efectivo')
   const comercioId = leer('comercio')
   const monto = montoTexto ? parsearImporte(montoTexto) : null
   const medio = parsearMedio(medioTexto, tarjetas)
@@ -82,7 +87,10 @@ export default async function SimularPage({ searchParams }: PageProps<'/simular'
       : null
 
   return (
-    <div className="gap-space-lg flex flex-col">
+    <div
+      data-ancho="completo"
+      className="gap-space-lg mx-auto flex w-full flex-col lg:max-w-[56rem]"
+    >
       <header className="gap-space-xs flex flex-col">
         <h1 className="text-headline-lg-mobile text-on-surface">Simulador</h1>
         <p className="text-body-sm text-on-surface-variant">
@@ -90,37 +98,49 @@ export default async function SimularPage({ searchParams }: PageProps<'/simular'
         </p>
       </header>
 
-      <FormSimulador
-        monto={montoTexto}
-        medio={medioTexto}
-        comercio={comercioId}
-        medios={medios}
-        comercios={comercios.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
-      />
+      {/* En desktop, la respuesta va al lado de la pregunta. */}
+      <div className="gap-space-lg lg:gap-space-md flex flex-col lg:grid lg:grid-cols-2 lg:items-start">
+        <FormSimulador
+          monto={montoTexto}
+          medio={medioTexto}
+          comercio={comercioId}
+          medios={medios}
+          comercios={comercios.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
+        />
 
-      {montoTexto && monto === null && (
-        <p className="text-body-md text-error">El monto no es un número válido.</p>
-      )}
+        {montoTexto && monto === null && (
+          <p className="text-body-md text-error">El monto no es un número válido.</p>
+        )}
 
-      {resultado && (
-        <Card>
-          <div className={cn('gap-space-sm flex items-center', TEXTO[TONO[resultado.veredicto]])}>
-            <Icono nombre={ICONO[resultado.veredicto]} relleno className="text-[28px]" />
-            <p className="text-headline-md">{resultado.titulo}</p>
-          </div>
-          <ul className="gap-space-sm flex flex-col">
-            {resultado.motivos.map((m) => (
-              <li key={m.tema} className="gap-space-sm flex items-start">
-                <span className={cn('mt-1.5 size-2 shrink-0 rounded-full bg-current', TEXTO[m.tono])} />
-                <p className="text-body-md text-on-surface">
-                  <span className="text-on-surface-variant">{m.tema}: </span>
-                  <ConMontos>{m.texto}</ConMontos>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+        {resultado ? (
+          <Card>
+            <div className={cn('gap-space-sm flex items-center', TEXTO[TONO[resultado.veredicto]])}>
+              <Icono nombre={ICONO[resultado.veredicto]} relleno className="text-[28px]" />
+              <p className="text-headline-md">{resultado.titulo}</p>
+            </div>
+            <ul className="gap-space-sm flex flex-col">
+              {resultado.motivos.map((m) => (
+                <li key={m.tema} className="gap-space-sm flex items-start">
+                  <span className={cn('mt-1.5 size-2 shrink-0 rounded-full bg-current', TEXTO[m.tono])} />
+                  <p className="text-body-md text-on-surface">
+                    <span className="text-on-surface-variant">{m.tema}: </span>
+                    <ConMontos>{m.texto}</ConMontos>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : (
+          // Solo en desktop, para que la segunda columna no quede vacía.
+          <Card className="hidden lg:flex">
+            <p className="text-headline-sm text-on-surface">Acá va la respuesta</p>
+            <p className="text-body-md text-on-surface-variant">
+              Si entra en el tope, cómo cerrarías el mes y, si elegís un comercio, cuánto queda de su
+              presupuesto.
+            </p>
+          </Card>
+        )}
+      </div>
     </div>
   )
 }

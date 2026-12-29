@@ -1,15 +1,18 @@
 'use client'
 
+import { useState } from 'react'
 import Form from 'next/form'
 import { useFormStatus } from 'react-dom'
 import { CampoSelect, type OpcionSelect } from '@/components/CampoSelect'
-import { Card, campo, botonPrimario, etiqueta } from '@/components/ds'
+import { CampoImporte } from '@/components/CampoImporte'
+import { Card, botonPrimario, etiqueta } from '@/components/ds'
 import { Icono } from '@/components/Icono'
+import { desdeTexto, estaVacio, mostrar } from '@/lib/core/keypad'
 
-function BotonSimular() {
+function BotonSimular({ vacio }: { vacio: boolean }) {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" disabled={pending} className={botonPrimario}>
+    <button type="submit" disabled={pending || vacio} className={botonPrimario}>
       <Icono nombre={pending ? 'progress_activity' : 'calculate'} className={pending ? 'animate-spin text-[20px]' : 'text-[20px]'} />
       {pending ? 'Calculando…' : 'Simular'}
     </button>
@@ -34,21 +37,21 @@ export function FormSimulador({
   medios: OpcionSelect[]
   comercios: OpcionSelect[]
 }) {
+  const [importe, setImporte] = useState(() => desdeTexto(monto))
+
   return (
     <Card>
       <Form action="/simular" className="gap-space-md flex flex-col">
         <div className="gap-space-xs flex flex-col">
-          <label htmlFor="sim-monto" className={etiqueta}>¿Cuánto?</label>
-          <input
-            id="sim-monto"
-            name="monto"
-            inputMode="decimal"
-            placeholder="60.000"
-            autoComplete="off"
-            defaultValue={monto}
-            required
-            className={`${campo} tabular-nums`}
+          <span className={etiqueta}>¿Cuánto?</span>
+          {/* El mismo campo que Cargar: pone los puntos de miles solo. */}
+          <CampoImporte
+            valor={importe}
+            onChange={setImporte}
+            autoFocus={monto === ''}
+            enviaConEnter
           />
+          <input type="hidden" name="monto" value={mostrar(importe)} />
         </div>
 
         <div className="gap-space-xs flex flex-col">
@@ -67,7 +70,7 @@ export function FormSimulador({
           />
         </div>
 
-        <BotonSimular />
+        <BotonSimular vacio={estaVacio(importe)} />
       </Form>
     </Card>
   )

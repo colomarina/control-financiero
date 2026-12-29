@@ -583,6 +583,8 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   Apagado, el botón dice qué falta ("Falta el importe").
 - **Cuotas es un renglón de Forma de pago**, no una card: casi siempre es 1. Se ve con cualquier forma
   de pago porque el valor viaja siempre, y escondido se guardaría un plan sin que nadie lo vea.
+- **El banco ya no se carga a mano**: lo dice la tarjeta. `FormGasto` lo manda oculto al editar para
+  no borrar el histórico del Excel, que el buscador sigue mirando.
 - **"Compra puntual" lleva una ⓘ con popover** que explica qué es. Popover y no tooltip:
   en el celular no hay hover.
 - **PWA** (etapa 5, primera parte): `app/manifest.ts`, `public/sw.js` + `RegistrarSW`, e
@@ -675,6 +677,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   comercio y meta del banco. Veredicto: `no` (no entra en el tope), `justo` (entra pero el
   cierre se pasa), `si`. Es un GET (`next/form`) y no guarda nada. Recibe la misma lista que
   el cierre estimado: movimientos reales y las cuotas del mes aparte.
+  - Con el tope ya pasado, el motivo cuenta el exceso total ("Ya te pasaste $X. Con este gasto
+    serían $Y"), no solo el gasto: `margenDisponible` se corta en cero y no alcanza para eso.
+  - El monto es el `CampoImporte` de Cargar, con `enviaConEnter`. Ese Enter manda el formulario a
+    mano: cancelar el `beforeinput` también cancela el envío del navegador.
 - **Compras en cuotas**: la compra se guarda **una sola vez** (`compras_cuotas` + la vista
   `compras_cuotas_detalle`, DDL en `supabase/schema.sql`) y las cuotas **no se guardan
   nunca**: las deriva `lib/core/cuotas.ts` mes a mes, materializadas como objetos que cumplen
