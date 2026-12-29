@@ -84,7 +84,8 @@ export function promedioMensual(filas: FilaMes[]): number {
 
 /**
  * Cuánto cambió un mes respecto del anterior, en porcentaje.
- * `null` si no hay mes previo con el que comparar.
+ * `null` si no hay mes previo con el que comparar, o si el mes está en curso:
+ * incompleto contra entero no dice nada.
  */
 export function variacionContraMesAnterior(
   filas: FilaMes[],
@@ -92,7 +93,7 @@ export function variacionContraMesAnterior(
 ): number | null {
   const i = filas.findIndex((f) => f.mes === mes)
   // Las filas vienen del más nuevo al más viejo: el anterior está en i + 1.
-  if (i === -1 || i + 1 >= filas.length) return null
+  if (i === -1 || i + 1 >= filas.length || filas[i].enCurso) return null
 
   const anterior = filas[i + 1].total
   if (anterior === 0) return null

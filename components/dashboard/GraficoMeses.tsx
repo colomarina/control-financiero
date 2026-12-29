@@ -17,32 +17,16 @@ import { GloboMes, etiquetaCorta } from '@/components/GraficoEvolucion'
 
 const TEXTO = 'var(--color-on-surface-variant)'
 
-function RotuloPromedio({
-  viewBox,
-  promedio,
-}: {
-  viewBox?: { x?: number; y?: number; width?: number }
-  promedio: number
-}) {
-  const x = (viewBox?.x ?? 0) + (viewBox?.width ?? 0) + 10
-  return (
-    <text x={x} y={viewBox?.y} fontSize={12} fill={TEXTO}>
-      <tspan x={x}>Promedio</tspan>
-      <tspan x={x} dy={14} className="dato-privado">
-        {formatoCorto(promedio)}
-      </tspan>
-    </text>
-  )
-}
-
 /**
  * Los últimos meses contra el promedio. Una sola serie, como
- * `GraficoEvolucion`; el mes en curso va en gris porque está incompleto.
+ * `GraficoEvolucion`; el mes en curso va en gris porque está incompleto. Cuánto es
+ * el promedio lo dice el texto de arriba: al lado de la línea le comía el ancho a
+ * las barras y a 1024 px se pisaban los importes.
  */
 export function GraficoMeses({ datos, promedio }: { datos: PuntoEvolucion[]; promedio: number }) {
   return (
     <ResponsiveContainer width="100%" height={248}>
-      <BarChart data={datos} margin={{ top: 24, right: 76, bottom: 0, left: 0 }}>
+      <BarChart data={datos} margin={{ top: 24, right: 0, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="mes"
           tickFormatter={etiquetaCorta}
@@ -62,7 +46,6 @@ export function GraficoMeses({ datos, promedio }: { datos: PuntoEvolucion[]; pro
             stroke={TEXTO}
             strokeWidth={1.5}
             strokeDasharray="6 4"
-            label={<RotuloPromedio promedio={promedio} />}
           />
         )}
         <Bar dataKey="total" maxBarSize={28} radius={[4, 4, 0, 0]} isAnimationActive={false}>
