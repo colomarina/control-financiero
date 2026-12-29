@@ -1,4 +1,4 @@
-import { formatoARS, aPesos } from '@/lib/core/dinero'
+import { formatoARS, importeParaCampo } from '@/lib/core/dinero'
 import type { FilaFijo as Fila, EstadoFijo } from '@/lib/core/fijos'
 import { darDeBaja, guardarFijoDirecto } from '@/app/actions/gastosFijos'
 import { Badge, ItemLista, campo, etiqueta, type Semaforo } from '@/components/ds'
@@ -98,7 +98,7 @@ export function FilaFijo({ fila }: { fila: Fila }) {
               id={`estimado-${gastoFijoId}`}
               name="estimado"
               inputMode="decimal"
-              defaultValue={aPesos(fila.estimado)}
+              defaultValue={importeParaCampo(fila.estimado)}
               className={`${campo} tabular-nums`}
             />
           </div>

@@ -1,4 +1,4 @@
-import { formatoARS, aPesos } from '@/lib/core/dinero'
+import { formatoARS, importeParaCampo } from '@/lib/core/dinero'
 import type { FilaPresupuesto as Fila, EstadoPresupuesto } from '@/lib/core/presupuesto'
 import { porcentajeUsado as porcentajeTexto } from '@/lib/core/topes'
 import { guardarLineaDirecto, quitarLineaDirecto } from '@/app/actions/presupuesto'
@@ -96,7 +96,7 @@ export function FilaPresupuesto({
           id={`plan-${comercioId}`}
           name="planeado"
           inputMode="decimal"
-          defaultValue={aPesos(planeado)}
+          defaultValue={importeParaCampo(planeado)}
           className={`${campo} tabular-nums`}
         />
       </div>

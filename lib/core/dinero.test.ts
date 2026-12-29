@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   aPesos,
+  importeParaCampo,
   aCentavos,
   parsearImporte,
   formatoARS,
@@ -65,6 +66,19 @@ describe('formatoARS', () => {
 
   it('maneja negativos', () => {
     expect(formatoARS(-150000)).toBe('-$1.500')
+  })
+})
+
+describe('importeParaCampo', () => {
+  it('va con puntos de miles y sin signo', () => {
+    expect(importeParaCampo(200_000_000)).toBe('2.000.000')
+    expect(importeParaCampo(0)).toBe('0')
+  })
+
+  it('vuelve igual al parsearlo, también con centavos', () => {
+    for (const c of [0, 5, 50, 150_050, 4_902_675, 200_000_000]) {
+      expect(parsearImporte(importeParaCampo(c))).toBe(c)
+    }
   })
 })
 
