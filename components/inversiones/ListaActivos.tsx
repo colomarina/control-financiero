@@ -5,6 +5,7 @@ import { formatoUSD, ordenar, type ActivoEnCartera, type Cartera } from '@/lib/c
 import type { Operacion, TipoOperacion } from '@/lib/schemas/operacion'
 import { ConMontos, Monto, Privado } from '@/components/ds'
 import { Icono } from '@/components/Icono'
+import { cn } from '@/lib/utils'
 import { GrupoActivos } from './GrupoActivos'
 
 const NOMBRE_TIPO: Record<TipoOperacion, string> = {
@@ -18,7 +19,7 @@ const NOMBRE_TIPO: Record<TipoOperacion, string> = {
 /** Valor y resultado, alineados a la derecha. El resultado, siempre en neutro. */
 function Numeros({ valor, resultado }: { valor: number; resultado: number }) {
   return (
-    <span className="shrink-0 text-right">
+    <span className="shrink-0 text-right lg:min-w-24">
       <Monto className="block">{formatoUSD(valor)}</Monto>
       <Monto className="text-body-sm text-on-surface-variant block">{formatoUSD(resultado, true)}</Monto>
     </span>
@@ -98,6 +99,19 @@ function Extra({ titulo, detalle, children }: { titulo: string; detalle: string;
   )
 }
 
+/** Cuánto hay: es lo que más importa cuando se junta a largo plazo, así que va en la fila. */
+function Cantidad({ activo: a, className }: { activo: ActivoEnCartera; className: string }) {
+  const unidad = a.clase === 'bono' ? 'nominales' : a.cantidad === 1 ? 'unidad' : 'unidades'
+  return (
+    <span className={cn('text-body-sm text-on-surface-variant whitespace-nowrap', className)}>
+      <span className="text-label-numeric text-on-surface tabular-nums">
+        <Privado mascara="***">{a.cantidad.toLocaleString('es-AR')}</Privado>
+      </span>{' '}
+      {unidad}
+    </span>
+  )
+}
+
 function Activo({
   activo: a,
   precio,
@@ -111,7 +125,7 @@ function Activo({
   const pagoLaDiferencia = a.ventas === 0 && a.valor < a.costo && a.resultado >= 0
 
   return (
-    <details className="group">
+    <details className="group/activo">
       <summary className="gap-space-sm focus-visible:ring-primary active:bg-surface-container-high flex cursor-pointer list-none items-center rounded-lg py-3 outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
         <span className="text-body-md text-on-surface w-14 shrink-0 font-medium">{a.ticker}</span>
         <span className="min-w-0 flex-1">
@@ -119,11 +133,13 @@ function Activo({
           {a.explicacion && (
             <span className="text-body-sm text-on-surface-variant hidden lg:block">{a.explicacion}</span>
           )}
+          <Cantidad activo={a} className="block lg:hidden" />
         </span>
+        <Cantidad activo={a} className="hidden w-28 shrink-0 text-right lg:block" />
         <Numeros valor={a.valor} resultado={a.resultado} />
         <Icono
           nombre="expand_more"
-          className="text-on-surface-variant shrink-0 text-[20px] group-open:rotate-180"
+          className="text-on-surface-variant shrink-0 text-[20px] group-open/activo:rotate-180"
         />
       </summary>
 
@@ -131,12 +147,7 @@ function Activo({
         {a.explicacion && (
           <p className="text-body-md text-on-surface-variant lg:hidden">{a.explicacion}.</p>
         )}
-        <dl className="bg-surface-container-high p-space-md gap-space-md grid grid-cols-2 rounded-lg lg:grid-cols-4">
-          <Dato titulo="Tenés">
-            <span className="text-label-numeric tabular-nums">
-              <Privado mascara="***">{a.cantidad.toLocaleString('es-AR')}</Privado>
-            </span>
-          </Dato>
+        <dl className="bg-surface-container-high p-space-md gap-space-md grid grid-cols-2 rounded-lg lg:grid-cols-3">
           <Dato titulo="Te costó">
             <Monto>{formatoUSD(a.costo)}</Monto>
           </Dato>

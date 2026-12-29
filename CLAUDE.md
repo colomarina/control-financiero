@@ -626,6 +626,9 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     hora; si fallan, vale el último guardado en `cotizaciones`. Un salto que parece cambio de ratio no
     se usa hasta que el usuario responda. Un activo sin precio queda fuera del total, nunca en cero.
   - Los bonos cotizan cada 100 nominales. Ganancia y pérdida van con signo y en neutro, sin semáforo.
+  - La **cantidad** de cada activo se ve en la fila, sin abrir nada: la meta es a largo plazo y es lo
+    que más se mira. Al pie, plegado, "Mi plan" (`PlanLibertad`): la meta y sus supuestos están en
+    `lib/core/libertad.ts`. Son los principios del usuario; la app no recomienda qué comprar.
   - **Las tenencias reales no van al repo**, tampoco en tests. No hay ni va a haber conexión con el broker.
 - **Home compacto y privado.**
   - Las cuatro cards del Home (dos topes, meta, cierre estimado) son `CardPlegable`: cerradas

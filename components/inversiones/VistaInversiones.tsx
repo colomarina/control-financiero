@@ -1,4 +1,5 @@
 import { formatoARS, porcentaje } from '@/lib/core/dinero'
+import type { Mes } from '@/lib/core/fechas'
 import { aPesosMep, formatoUSD, textoMeses, type Cartera } from '@/lib/core/inversiones'
 import type { Operacion } from '@/lib/schemas/operacion'
 import type { SaltoDePrecio } from '@/lib/precios'
@@ -8,8 +9,10 @@ import { Icono } from '@/components/Icono'
 import { LinkConEstado } from '@/components/LinkConEstado'
 import { AvisoSalto } from './AvisoSalto'
 import { ListaActivos } from './ListaActivos'
+import { PlanLibertad } from './PlanLibertad'
 
 export interface DatosInversiones {
+  mes: Mes
   cartera: Cartera
   mepCentavos: number
   precios: ReadonlyMap<string, number>
@@ -100,6 +103,8 @@ export function VistaInversiones(d: DatosInversiones) {
         <h2 className="text-headline-sm text-on-surface">En qué está</h2>
         <ListaActivos cartera={c} precios={d.precios} operaciones={d.operaciones} />
       </Card>
+
+      <PlanLibertad valor={c.valor} mes={d.mes} />
     </>
   )
 }

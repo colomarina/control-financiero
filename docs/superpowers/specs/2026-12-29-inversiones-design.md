@@ -73,14 +73,18 @@ En este orden:
 4. **Aviso de cobro**, si corresponde (ver *Cobros*). Va después del resumen, no antes.
 5. **En qué está.** Los activos agrupados: fondos del exterior, empresas del exterior,
    empresas argentinas y bonos argentinos. Cada grupo muestra porcentaje, barra azulada, valor y
-   resultado, y se abre para ver sus activos, de mayor a menor. En el celular los grupos arrancan
-   cerrados; en desktop, abiertos.
-   - Cada activo muestra ticker, nombre, valor y resultado. La explicación de una línea se ve en
+   resultado, y se abre para ver sus activos, de mayor a menor. Los grupos arrancan abiertos y se pueden
+   cerrar.
+   - Cada activo muestra ticker, nombre, **cantidad**, valor y resultado. La cantidad es lo que más
+     importa cuando se junta a largo plazo: se ve sin abrir nada. La explicación de una línea se ve en
      la fila en desktop, y al abrirlo en el celular.
-   - Al abrirlo: cantidad, lo que costó, lo que ya pagó, el último precio con su fecha (en los
+   - Al abrirlo: lo que costó, lo que ya pagó, el último precio con su fecha (en los
      bonos, "cada 100") y sus operaciones, que se pueden editar o borrar.
    - Si vale menos de lo que costó pero ya pagó la diferencia, lo dice: "Vale menos de lo que te
      costó, pero ya te pagó US$ 60. En total ganaste US$ 30".
+6. **Mi plan: libertad financiera a los 60.** Al pie, cerrado. El avance hacia la meta, cuánto
+   haría falta aportar por mes (`lib/core/libertad.ts`), los principios y los pasos antes de cada
+   compra. Es el plan del usuario, escrito por él: la app lo muestra, no recomienda qué comprar.
 
 Arriba, el botón **Cargar compra**, secundario: en desktop, "Cargar gasto" sigue siendo el único
 verde.

@@ -71,6 +71,7 @@ export default async function InversionesPage() {
       }
     >
       <VistaInversiones
+        mes={mes}
         cartera={calcularCartera(operaciones, mercado.precios, mercado.mepCentavos)}
         mepCentavos={mercado.mepCentavos}
         precios={mercado.precios}
