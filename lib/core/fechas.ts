@@ -139,6 +139,16 @@ export function fechaCorta(fecha: FechaISO): string {
   return `${m[3]}/${m[2]}/${m[1].slice(2)}`
 }
 
+/** La hora de un instante en Buenos Aires: `"11:05"`. */
+export function horaEnZona(instante: Date, zona: string = ZONA_HORARIA): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: zona,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(instante)
+}
+
 /**
  * Fecha larga para un encabezado: `"2026-09-15"` -> `"15 de septiembre de 2026"`.
  * Para un título, no para una lista: ahí va `fechaCorta`.
