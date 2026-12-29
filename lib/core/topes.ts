@@ -52,13 +52,29 @@ export function porcentajeBarra(gastado: number, tope: number): number {
   return Math.min(porcentaje(gastado, tope), 100)
 }
 
+/**
+ * El porcentaje del tope para leer, sin recortar: 109 si te pasaste un 9%.
+ * Redondea sin mentir en el borde: 100 es solo el tope justo, así que un
+ * 100,4% dice 101 y un 99,6% dice 99.
+ */
+export function porcentajeUsado(gastado: number, tope: number): number {
+  if (tope <= 0) return 0
+  const redondo = Math.round(porcentaje(gastado, tope))
+  if (gastado > tope) return Math.max(101, redondo)
+  if (gastado < tope) return Math.min(99, redondo)
+  return 100
+}
+
 /** Todo lo que una barra de tope necesita para dibujarse. */
 export interface ResumenTope {
   gastado: number
   tope: number
   restante: number
   estado: EstadoTope
+  /** Para el ancho de la barra: recortado a 100. */
   porcentajeBarra: number
+  /** Para el texto: entero y sin recortar. */
+  porcentajeUsado: number
 }
 
 export function resumenTope(
@@ -72,6 +88,7 @@ export function resumenTope(
     restante: restanteTope(gastado, tope),
     estado: estadoTope(gastado, tope, umbralCerca),
     porcentajeBarra: porcentajeBarra(gastado, tope),
+    porcentajeUsado: porcentajeUsado(gastado, tope),
   }
 }
 

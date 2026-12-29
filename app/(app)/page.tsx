@@ -135,6 +135,9 @@ export default async function HomePage() {
   const delMes = movimientosOrdenados(conCuotas, mes)
   const seVaAPasar = superaElTope(prediccion, config.topeTarjetaCentavos)
   const efectivoSePasa = superaElTope(prediccionEfectivo, config.topeEfectivoCentavos)
+  // Ya pasado es un hecho (rojo); que se vaya a pasar, una proyección (ámbar).
+  const tarjetaExcedida = tarjeta.estado === 'excedido'
+  const efectivoExcedido = efectivo.estado === 'excedido'
 
   // --- Solo desktop -------------------------------------------------------
   const recorrido = (tope: TopeDelMes['id'], prediccionTope: typeof prediccion) =>
@@ -214,7 +217,11 @@ export default async function HomePage() {
           <CardPlegable
             titulo="Cierre estimado"
             badge={
-              (seVaAPasar || efectivoSePasa) && <Badge tono="atencion">Ojo</Badge>
+              tarjetaExcedida || efectivoExcedido ? (
+                <Badge tono="mal">Te pasás</Badge>
+              ) : (
+                (seVaAPasar || efectivoSePasa) && <Badge tono="atencion">Ojo</Badge>
+              )
             }
             resumen={
               prediccion.status === 'temprano' ? (
@@ -223,7 +230,10 @@ export default async function HomePage() {
                 <div className="gap-space-xs flex flex-col">
                   <div className="gap-space-sm flex items-baseline justify-between">
                     <span className="text-body-md text-on-surface-variant">Tarjeta</span>
-                    <Monto tono={seVaAPasar ? 'atencion' : 'neutro'} className="text-headline-md">
+                    <Monto
+                      tono={tarjetaExcedida ? 'mal' : seVaAPasar ? 'atencion' : 'neutro'}
+                      className="text-headline-md"
+                    >
                       {formatoEstimado(prediccion.normal)}
                     </Monto>
                   </div>
@@ -232,7 +242,9 @@ export default async function HomePage() {
                       <span className="text-body-md text-on-surface-variant">
                         Efectivo y transferencias
                       </span>
-                      <Monto tono={efectivoSePasa ? 'atencion' : 'neutro'}>
+                      <Monto
+                        tono={efectivoExcedido ? 'mal' : efectivoSePasa ? 'atencion' : 'neutro'}
+                      >
                         {formatoEstimado(prediccionEfectivo.normal)}
                       </Monto>
                     </div>
@@ -271,7 +283,7 @@ export default async function HomePage() {
                     </ConMontos>
                   </p>
                 )}
-                {seVaAPasar && (
+                {seVaAPasar && !tarjetaExcedida && (
                   <p className="text-body-md text-tertiary">
                     A este ritmo te pasás del tope de tarjeta.
                   </p>
@@ -279,7 +291,13 @@ export default async function HomePage() {
               </>
             )}
 
-            {efectivoSePasa && (
+            {tarjetaExcedida && (
+              <p className="text-body-md text-error">Ya te pasaste del tope de tarjeta.</p>
+            )}
+            {efectivoExcedido && (
+              <p className="text-body-md text-error">Ya te pasaste del tope de efectivo.</p>
+            )}
+            {efectivoSePasa && !efectivoExcedido && (
               <p className="text-body-md text-tertiary">
                 A este ritmo te pasás del tope de efectivo.
               </p>

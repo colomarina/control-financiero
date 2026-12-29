@@ -42,6 +42,8 @@ function Cierre({ tope }: { tope: TopeDelMes }) {
   }
 
   const cierre = `~${formatoEstimado(p.normal)}`
+  // Lo que ya pasó no es una proyección: va en rojo y en pasado.
+  const excedido = resumen.estado === 'excedido'
   const detalle = [
     `Entre ${formatoEstimado(p.optimista)} y ${formatoEstimado(p.pesimista)}, a unos ${formatoEstimado(p.ritmoDiario)} por día.`,
     fijosPendientes > 0 && `Incluye ${formatoARS(fijosPendientes)} de fijos sin pagar.`,
@@ -55,11 +57,18 @@ function Cierre({ tope }: { tope: TopeDelMes }) {
 
   return (
     <div className="gap-space-xs flex flex-col">
-      <p className={cn('text-body-lg', sePasa ? 'text-tertiary' : 'text-on-surface')}>
+      <p
+        className={cn(
+          'text-body-lg',
+          excedido ? 'text-error' : sePasa ? 'text-tertiary' : 'text-on-surface',
+        )}
+      >
         <ConMontos>
-          {sePasa
-            ? `A este ritmo te pasás del tope: cerrás en ${cierre}.`
-            : `A este ritmo cerrás en ${cierre}${resumen.tope > 0 ? ', dentro del tope' : ''}.`}
+          {excedido
+            ? `Ya te pasaste ${formatoARS(-resumen.restante)}. A este ritmo cerrás en ${cierre}.`
+            : sePasa
+              ? `A este ritmo te pasás del tope: cerrás en ${cierre}.`
+              : `A este ritmo cerrás en ${cierre}${resumen.tope > 0 ? ', dentro del tope' : ''}.`}
         </ConMontos>
       </p>
       <p className="text-body-sm text-on-surface-variant max-w-[80ch]">
@@ -90,7 +99,7 @@ function BotonTope({
   elegido: boolean
   onElegir: () => void
 }) {
-  const { estado, porcentajeBarra, restante, tope: limite } = tope.resumen
+  const { gastado, estado, porcentajeBarra, porcentajeUsado, restante, tope: limite } = tope.resumen
   const conTope = limite > 0
   return (
     <button
@@ -98,25 +107,21 @@ function BotonTope({
       onClick={onElegir}
       aria-pressed={elegido}
       className={cn(
-        'p-space-md gap-space-sm flex flex-1 flex-col justify-center rounded-xl text-left shadow-md transition-colors',
+        'p-space-md gap-space-sm flex flex-1 flex-col rounded-xl border text-left shadow-md transition-colors',
         'focus-visible:ring-primary outline-none focus-visible:ring-2',
         elegido
-          ? 'bg-surface-container-high'
-          : 'bg-surface-container hover:bg-surface-container-high',
+          ? 'border-primary/50 bg-surface-container-high'
+          : 'bg-surface-container hover:bg-surface-container-high border-transparent',
       )}
     >
-      <span className="gap-space-sm flex w-full items-center">
-        <span
-          className={cn(
-            'text-headline-sm flex-1',
-            elegido ? 'text-primary' : 'text-on-surface',
-          )}
-        >
-          {tope.titulo}
-        </span>
+      <span className="text-headline-sm text-on-surface">{tope.titulo}</span>
+      <span className="gap-x-space-xs text-body-sm text-on-surface-variant flex flex-wrap items-baseline">
+        <Monto tono={conTope ? TONO_TOPE[estado] : 'neutro'} className="text-headline-md">
+          {formatoARS(gastado)}
+        </Monto>
         {conTope && (
-          <span className="text-body-sm text-on-surface-variant tabular-nums">
-            {Math.round(porcentajeBarra)}% del tope
+          <span>
+            <ConMontos>{`de ${formatoARS(limite)}`}</ConMontos>
           </span>
         )}
       </span>
@@ -124,17 +129,27 @@ function BotonTope({
         <Barra
           porcentaje={porcentajeBarra}
           tono={TONO_TOPE[estado]}
-          etiqueta={`${tope.titulo}: ${Math.round(porcentajeBarra)}% del tope`}
+          etiqueta={`${tope.titulo}: ${porcentajeUsado}% del tope`}
         />
       )}
-      <span className="text-body-md text-on-surface-variant">
+      <span className="text-body-sm text-on-surface-variant">
         <ConMontos>
           {!conTope
             ? 'Sin tope configurado'
             : restante < 0
-              ? `Te pasaste ${formatoARS(-restante)}`
-              : `Quedan ${formatoARS(restante)}. Podés gastar ${formatoEstimado(tope.porDia)} por día`}
+              ? `${porcentajeUsado}% del tope. Te pasaste ${formatoARS(-restante)}`
+              : `${porcentajeUsado}% del tope. Podés gastar ${formatoEstimado(tope.porDia)} por día`}
         </ConMontos>
+      </span>
+      {/* Lo que hace el botón, dicho: sin esto parecía una card más. */}
+      <span
+        className={cn(
+          'gap-space-xs text-body-sm mt-auto flex items-center',
+          elegido ? 'text-on-surface-variant' : 'text-primary',
+        )}
+      >
+        <Icono nombre="show_chart" className="text-[18px]" />
+        {elegido ? 'En el gráfico' : 'Ver en el gráfico'}
       </span>
     </button>
   )

@@ -39,7 +39,7 @@ export function BarraTope({
   /** Cuánto va en cada tarjeta (`gastoPorTarjeta`). */
   desglose?: LineaTarjeta[]
 }) {
-  const { gastado, tope, restante, estado, porcentajeBarra } = resumen
+  const { gastado, tope, restante, estado, porcentajeBarra, porcentajeUsado } = resumen
   const sinTope = tope <= 0
   const tono = TONO_TOPE[estado]
 
@@ -59,7 +59,7 @@ export function BarraTope({
             <Barra
               porcentaje={porcentajeBarra}
               tono={tono}
-              etiqueta={`${titulo}: ${Math.round(porcentajeBarra)}% del tope`}
+              etiqueta={`${titulo}: ${porcentajeUsado}% del tope`}
             />
           )}
         </>
@@ -72,8 +72,8 @@ export function BarraTope({
           <p className="text-body-sm text-on-surface-variant">
             <ConMontos>
               {restante >= 0
-                ? `Quedan ${formatoARS(restante)} · ${Math.round(porcentajeBarra)}% usado`
-                : `Te pasaste ${formatoARS(-restante)}`}
+                ? `Quedan ${formatoARS(restante)} · ${porcentajeUsado}% usado`
+                : `Te pasaste ${formatoARS(-restante)} · ${porcentajeUsado}% del tope`}
             </ConMontos>
           </p>
           {porDia != null && estado !== 'excedido' && (
