@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estadoTope, restanteTope, porcentajeBarra, resumenTope, disponiblePorDia } from './topes'
+import { estadoTope, restanteTope, porcentajeBarra, porcentajeUsado, resumenTope, disponiblePorDia } from './topes'
 
 describe('estadoTope', () => {
   it('es ok bien por debajo del tope', () => {
@@ -60,6 +60,23 @@ describe('porcentajeBarra', () => {
   })
 })
 
+describe('porcentajeUsado', () => {
+  it('no se recorta al pasarse', () => {
+    expect(porcentajeUsado(218_192_500, 200_000_000)).toBe(109)
+    expect(porcentajeUsado(250_000, 1_000_000)).toBe(25)
+  })
+
+  it('100 es solo el tope justo', () => {
+    expect(porcentajeUsado(1_000_000, 1_000_000)).toBe(100)
+    expect(porcentajeUsado(1_004_000, 1_000_000)).toBe(101)
+    expect(porcentajeUsado(996_000, 1_000_000)).toBe(99)
+  })
+
+  it('sin tope es 0', () => {
+    expect(porcentajeUsado(500_000, 0)).toBe(0)
+  })
+})
+
 describe('resumenTope', () => {
   it('arma todo lo que la barra necesita', () => {
     expect(resumenTope(900_000, 1_000_000)).toEqual({
@@ -68,6 +85,7 @@ describe('resumenTope', () => {
       restante: 100_000,
       estado: 'cerca',
       porcentajeBarra: 90,
+      porcentajeUsado: 90,
     })
   })
 })

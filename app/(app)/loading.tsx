@@ -72,8 +72,9 @@ export default function CargandoHome() {
           </Card>
           <div className="gap-space-md grid auto-cols-fr grid-flow-col xl:flex xl:flex-col">
             {[0, 1, 2].map((i) => (
-              <Card key={i} className="flex-1 justify-center">
+              <Card key={i} className="flex-1">
                 <Esqueleto className="h-6 w-32" />
+                <Esqueleto className="h-7 w-40" />
                 <Esqueleto className="h-2 w-full rounded-full" />
                 <Esqueleto className="h-5 w-48" />
               </Card>

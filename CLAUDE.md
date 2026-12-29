@@ -631,6 +631,9 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   - El gráfico principal sale de `recorridoDelMes` (`lib/core/recorrido.ts`) y no predice nada:
     dibuja el cierre de `prediccionDelTope`. `categoriasDelMes` (`lib/core/categorias.ts`)
     compara contra el promedio **a la misma altura del mes**, con las cuotas enteras siempre.
+  - **Ya pasado y se va a pasar son cosas distintas**: haberse pasado del tope es un hecho (rojo, "Ya te
+    pasaste $X"); que el cierre lo supere, una proyección (ámbar, "A este ritmo te pasás"). El texto
+    usa `porcentajeUsado`, sin recortar; `porcentajeBarra` es solo para el ancho.
   - Los gráficos se montan solo en desktop (`useEsDesktop`), así el celular no baja Recharts.
   - Un importe dibujado en un SVG lleva la clase `dato-privado`, que el ojito oculta. En los
     ejes va en `tick`: el `className` del eje no llega a los textos.
