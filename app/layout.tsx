@@ -37,7 +37,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
   // Hace falta para que `env(safe-area-inset-*)` devuelva algo en el celular.
   viewportFit: 'cover',
   themeColor: '#0f131c',

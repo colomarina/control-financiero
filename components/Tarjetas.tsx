@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { guardarTarjetaDirecto } from '@/app/actions/tarjetas'
 import { ETIQUETA_RED, REDES, type Tarjeta } from '@/lib/schemas/tarjeta'
 import { FilaEditable } from '@/components/FilaEditable'
-import { Badge, Separador, campo, botonPrimario, etiqueta } from '@/components/ds'
+import { Badge, Separador, campo, botonPrimario, etiqueta, resumenAgregar } from '@/components/ds'
 import { Icono } from '@/components/Icono'
 import { LogoRed } from '@/components/LogoRed'
 import { CampoSelect } from '@/components/CampoSelect'
@@ -142,7 +142,7 @@ export function Tarjetas({ tarjetas }: { tarjetas: Tarjeta[] }) {
       </ul>
 
       <details className="bg-surface-container-high p-space-sm rounded-xl">
-        <summary className="text-body-md text-on-surface gap-space-sm flex cursor-pointer list-none items-center">
+        <summary className={resumenAgregar.sm}>
           <Icono nombre="add_circle" className="text-primary text-[20px]" />
           Agregar una tarjeta
         </summary>

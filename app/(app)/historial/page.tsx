@@ -11,7 +11,7 @@ import {
   serieEvolucion,
   mesesConDatos,
 } from '@/lib/core/historial'
-import { formatoARS, porcentaje } from '@/lib/core/dinero'
+import { formatoARS, formatoEstimado, porcentaje } from '@/lib/core/dinero'
 import { GraficoEvolucion } from '@/components/GraficoEvolucion'
 import { BuscadorMovimientos } from '@/components/BuscadorMovimientos'
 import { Seccion } from '@/components/Seccion'
@@ -88,7 +88,7 @@ export default async function HistorialPage() {
       {promedio > 0 && (
         <Card>
           <TituloCard>Promedio mensual</TituloCard>
-          <MontoHero>{formatoARS(promedio)}</MontoHero>
+          <MontoHero>{formatoEstimado(promedio)}</MontoHero>
           <p className="text-body-sm text-on-surface-variant">
             Sobre los meses cerrados. {nombreMes(mes)} está en curso y no entra.
           </p>

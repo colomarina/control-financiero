@@ -99,6 +99,9 @@ Cargar Geist (Google Fonts o `next/font`). Escala de tamaños (clases Tailwind `
 Regla: todo **importe de plata** usa `label-numeric` (en listas) o `display-currency`
 (hero). Nunca un importe con la fuente de texto normal.
 
+Una **estimación o un promedio** se formatea con `formatoEstimado` (pesos enteros); un importe
+que pasó de verdad, con `formatoARS`.
+
 ---
 
 ## Espaciado y formas
@@ -109,6 +112,11 @@ Regla: todo **importe de plata** usa `label-numeric` (en listas) o `display-curr
   píldoras/avatares `rounded-full`.
 - Padding estándar de card: `p-space-md`.
 - Gap entre cards de una sección: `gap-space-sm`.
+- **Área táctil mínima: 44 px** (`min-h-11` / `size-11`). `campo` y `botonSecundario` ya la traen.
+- Los campos van a 16 px en el celular: con menos, Safari hace zoom solo al enfocarlos. El zoom
+  con los dedos queda habilitado (sin `maximumScale`).
+- Un `<details>` con `group` adentro de otro lleva nombre (`group/fila`): un `group-open` a secas
+  se prende con el de afuera.
 
 ---
 

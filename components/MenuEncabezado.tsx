@@ -59,7 +59,7 @@ export function MenuEncabezado() {
       <PopoverTrigger
         aria-label="Menú"
         className={cn(
-          'text-on-surface-variant hover:text-on-surface grid size-9 place-items-center rounded-full',
+          'text-on-surface-variant hover:text-on-surface -mr-1 grid size-11 place-items-center rounded-full',
           'data-[state=open]:bg-surface-container-high data-[state=open]:text-on-surface',
         )}
       >

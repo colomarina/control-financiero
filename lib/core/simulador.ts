@@ -17,7 +17,7 @@ import type { GastoFijoDetalle } from '@/lib/schemas/gastoFijo'
 import type { LineaPresupuestoDetalle } from '@/lib/schemas/presupuesto'
 import type { Tarjeta } from '@/lib/schemas/tarjeta'
 import type { Cuota } from './cuotas'
-import { formatoARS } from './dinero'
+import { formatoARS, formatoEstimado } from './dinero'
 import { diasDelMes, type FechaISO, type Mes } from './fechas'
 import { fijosPendientes } from './fijos'
 import { TOPE_DE_FORMA_PAGO, gastoContraTope } from './gastos'
@@ -154,7 +154,7 @@ export function simularGasto(args: {
       texto:
         `Te quedan ${$(margen)}. Después de esto, ${$(queda)} para ` +
         `${diasConHoy} ${diasConHoy === 1 ? 'día' : 'días'} ` +
-        `(~${$(disponiblePorDia(queda, diasConHoy))} por día).`,
+        `(~${formatoEstimado(disponiblePorDia(queda, diasConHoy))} por día).`,
     })
   } else {
     motivos.push({
@@ -184,7 +184,7 @@ export function simularGasto(args: {
       tono: cierreSePasa ? 'atencion' : 'neutro',
       tema: 'Cierre estimado',
       texto:
-        `Pasa de ${$(antes.normal)} a ${$(despues.normal)}` +
+        `Pasa de ${formatoEstimado(antes.normal)} a ${formatoEstimado(despues.normal)}` +
         (sinTope ? '.' : `; el tope es ${$(topeMonto)}.`),
     })
   } else {

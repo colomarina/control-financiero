@@ -1,4 +1,4 @@
-import { formatoARS } from '@/lib/core/dinero'
+import { formatoARS, formatoEstimado } from '@/lib/core/dinero'
 import type { ResumenTope, EstadoTope } from '@/lib/core/topes'
 import type { LineaTarjeta } from '@/lib/core/tarjetas'
 import { Badge, Barra, ConMontos, Monto, type Semaforo } from '@/components/ds'
@@ -78,7 +78,7 @@ export function BarraTope({
           </p>
           {porDia != null && estado !== 'excedido' && (
             <p className="text-body-sm text-on-surface-variant">
-              <ConMontos>{`Podés gastar ${formatoARS(porDia)} por día`}</ConMontos>
+              <ConMontos>{`Podés gastar ${formatoEstimado(porDia)} por día`}</ConMontos>
             </p>
           )}
         </>

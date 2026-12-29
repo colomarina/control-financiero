@@ -61,7 +61,7 @@ export function MovimientosMes({ movimientos }: { movimientos: MovimientoDetalle
             aria-expanded={abierto}
             aria-label={abierto ? 'Cerrar el buscador' : 'Buscar y filtrar'}
             className={cn(
-              'grid size-9 shrink-0 place-items-center rounded-full transition-colors',
+              '-mr-1 grid size-11 shrink-0 place-items-center rounded-full transition-colors',
               abierto || filtrando
                 ? 'bg-primary/10 text-primary'
                 : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',

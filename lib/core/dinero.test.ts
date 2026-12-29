@@ -4,6 +4,7 @@ import {
   aCentavos,
   parsearImporte,
   formatoARS,
+  formatoEstimado,
   sumar,
   porcentaje,
   formatoCorto,
@@ -64,6 +65,18 @@ describe('formatoARS', () => {
 
   it('maneja negativos', () => {
     expect(formatoARS(-150000)).toBe('-$1.500')
+  })
+})
+
+describe('formatoEstimado', () => {
+  it('redondea a pesos enteros', () => {
+    expect(formatoEstimado(227_318_456)).toBe('$2.273.185')
+    expect(formatoEstimado(150_000)).toBe('$1.500')
+    expect(formatoEstimado(49)).toBe('$0')
+  })
+
+  it('no muestra un cero negativo', () => {
+    expect(formatoEstimado(-49)).toBe('$0')
   })
 })
 

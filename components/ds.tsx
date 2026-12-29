@@ -274,11 +274,13 @@ export function Monto({
 /**
  * Estilo de input del design system. Los campos son `<input>` planos y no el
  * de shadcn porque necesitan los tokens de superficie, no los de `--input`.
+ *
+ * 16 px en el celular: con menos, Safari hace zoom solo al enfocar el campo.
  */
 export const campo =
   'bg-surface-container-high text-on-surface placeholder:text-on-surface-variant/60 ' +
   'border-outline-variant focus:border-primary focus:ring-primary/30 w-full rounded-lg ' +
-  'border px-space-sm py-2.5 text-body-md outline-none focus:ring-2'
+  'border px-space-sm py-2.5 text-body-lg lg:text-body-md outline-none focus:ring-2'
 
 /** Botón principal. */
 export const botonPrimario =
@@ -287,8 +289,18 @@ export const botonPrimario =
 
 /** Botón secundario / dentro de una card. */
 export const botonSecundario =
-  'bg-surface-container-highest text-on-surface text-body-sm px-space-md rounded-lg py-2 ' +
+  'bg-surface-container-highest text-on-surface text-body-sm px-space-md min-h-11 rounded-lg py-2 ' +
   'transition-transform active:scale-95'
+
+/**
+ * El renglón "Agregar…" que despliega un alta. El margen negativo se come el
+ * padding de la card que lo contiene (`md`) o del bloque chico (`sm`), así se
+ * puede tocar entero y no solo el texto.
+ */
+export const resumenAgregar = {
+  md: 'text-body-md text-on-surface gap-space-sm -m-space-md p-space-md flex cursor-pointer list-none items-center select-none',
+  sm: 'text-body-md text-on-surface gap-space-sm -m-space-sm p-space-sm flex min-h-11 cursor-pointer list-none items-center select-none',
+}
 
 /** Etiqueta de campo. */
 export const etiqueta = 'text-label-caps text-on-surface-variant uppercase'

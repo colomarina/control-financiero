@@ -3,7 +3,7 @@
 import { useRef, useTransition } from 'react'
 import { toast } from 'sonner'
 import { nuevoComercio } from '@/app/actions/comercios'
-import { Banner, campo, botonPrimario, etiqueta } from '@/components/ds'
+import { Banner, campo, botonPrimario, etiqueta, resumenAgregar } from '@/components/ds'
 import { Icono } from '@/components/Icono'
 
 export function AltaComercio({ categorias }: { categorias: string[] }) {
@@ -28,7 +28,7 @@ export function AltaComercio({ categorias }: { categorias: string[] }) {
     // despega de la lista de comercios que viene abajo.
     <div className="bg-surface-container-high p-space-sm rounded-lg">
       <details>
-        <summary className="text-body-md text-on-surface gap-space-sm flex cursor-pointer list-none items-center select-none">
+        <summary className={resumenAgregar.sm}>
           <Icono nombre="add_circle" className="text-primary text-[20px]" />
           Agregar un comercio
         </summary>

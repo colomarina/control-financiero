@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useState, type ReactNode } from 'react'
-import { formatoARS } from '@/lib/core/dinero'
+import { formatoARS, formatoEstimado } from '@/lib/core/dinero'
 import type { Prediccion } from '@/lib/core/prediccion'
 import type { PuntoRecorrido } from '@/lib/core/recorrido'
 import type { LineaTarjeta } from '@/lib/core/tarjetas'
@@ -34,9 +34,6 @@ export interface TopeDelMes {
   puntos: PuntoRecorrido[]
 }
 
-/** Sin centavos: en una estimación son ruido. */
-const estimado = (centavos: number) => formatoARS(Math.round(centavos / 100) * 100)
-
 /** El cierre estimado, en palabras. Lo que en el celular es su propia card. */
 function Cierre({ tope }: { tope: TopeDelMes }) {
   const { prediccion: p, sePasa, resumen, fijosPendientes, puntuales } = tope
@@ -44,12 +41,12 @@ function Cierre({ tope }: { tope: TopeDelMes }) {
     return <p className="text-body-md text-on-surface-variant">{p.mensaje}</p>
   }
 
-  const cierre = `~${estimado(p.normal)}`
+  const cierre = `~${formatoEstimado(p.normal)}`
   const detalle = [
-    `Entre ${estimado(p.optimista)} y ${estimado(p.pesimista)}, a unos ${estimado(p.ritmoDiario)} por día.`,
+    `Entre ${formatoEstimado(p.optimista)} y ${formatoEstimado(p.pesimista)}, a unos ${formatoEstimado(p.ritmoDiario)} por día.`,
     fijosPendientes > 0 && `Incluye ${formatoARS(fijosPendientes)} de fijos sin pagar.`,
     p.puntualesEsperados > 0 &&
-      `Suma ~${estimado(p.puntualesEsperados)} de compras grandes que solés hacer.`,
+      `Suma ~${formatoEstimado(p.puntualesEsperados)} de compras grandes que solés hacer.`,
     puntuales.length > 0 &&
       `Compras puntuales, fuera del ritmo: ${puntuales.slice(0, 2).join(', ')}${
         puntuales.length > 2 ? ` y ${puntuales.length - 2} más` : ''
@@ -136,7 +133,7 @@ function BotonTope({
             ? 'Sin tope configurado'
             : restante < 0
               ? `Te pasaste ${formatoARS(-restante)}`
-              : `Quedan ${formatoARS(restante)}. Podés gastar ${estimado(tope.porDia)} por día`}
+              : `Quedan ${formatoARS(restante)}. Podés gastar ${formatoEstimado(tope.porDia)} por día`}
         </ConMontos>
       </span>
     </button>
