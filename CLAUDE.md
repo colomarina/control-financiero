@@ -538,6 +538,8 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     y la lupa queda en verde—; un mes al que le faltan movimientos sin explicación sería
     el bug.
 - **Checklist de fijos**: la fila entera abre su editor, con `FilaEditable` (ver arriba).
+  El resumen y "Todo pago" cuentan facturas, igual que la barra; lo pendiente va en ámbar. En desktop las
+  cuotas van al costado: se dibujan dos veces (plegadas y abiertas) solo porque no tienen campos.
   El campo "Facturas por mes" es el que distingue a Personal Flow, que llega en dos.
 - **Nada de `<select>` nativo: va `components/CampoSelect.tsx`.** El menú de un select lo
   dibuja el sistema operativo y no se puede vestir —en el escritorio sale con fondo claro y

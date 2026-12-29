@@ -9,7 +9,7 @@ import { FilaEditable } from '@/components/FilaEditable'
 const TONO: Record<EstadoFijo, Semaforo> = {
   pagado: 'ok',
   parcial: 'atencion',
-  pendiente: 'neutro',
+  pendiente: 'atencion',
 }
 
 const TEXTO: Record<EstadoFijo, string> = {
@@ -24,11 +24,10 @@ const ICONO: Record<EstadoFijo, string> = {
   pendiente: 'schedule',
 }
 
-/** Cuánto se desvió del estimado, en castellano. Debajo del 1% no es noticia. */
+/** Cuánto se desvió del estimado: "−20%". Debajo del 1% no es noticia. */
 function textoDesvio(desvioPct: number | null): string | null {
   if (desvioPct === null || Math.abs(desvioPct) < 1) return null
-  const pct = Math.round(Math.abs(desvioPct))
-  return `${pct}% ${desvioPct < 0 ? 'menos' : 'más'} de lo esperado`
+  return `${desvioPct < 0 ? '−' : '+'}${Math.round(Math.abs(desvioPct))}%`
 }
 
 /** Qué decir debajo del nombre, según en qué anda el fijo. */
@@ -41,11 +40,13 @@ function detalleDe(fila: Fila): string {
   }
 
   if (fila.estado === 'parcial') {
-    return `${fila.pagosHechos} de ${fila.pagosEsperados} facturas · ${formatoARS(fila.pagado)}${venc}`
+    // Cuántas facturas llegaron lo dice la derecha.
+    return `${formatoARS(fila.pagado)}${venc}`
   }
 
   const facturas = fila.pagosEsperados > 1 ? ` · ${fila.pagosEsperados} facturas` : ''
-  return `Esperado ${formatoARS(fila.estimado)}${facturas}${venc}`
+  // Corto a propósito: en el celular el vencimiento tiene que entrar.
+  return `~${formatoARS(fila.estimado)}${facturas}${venc}`
 }
 
 /**
@@ -59,7 +60,6 @@ function detalleDe(fila: Fila): string {
 export function FilaFijo({ fila }: { fila: Fila }) {
   const { comercioId, gastoFijoId, estado } = fila
   const tono = TONO[estado]
-  const faltan = fila.pagosEsperados - fila.pagosHechos
 
   return (
     <li>
@@ -77,7 +77,8 @@ export function FilaFijo({ fila }: { fila: Fila }) {
                 <Badge tono={tono}>{TEXTO[estado]}</Badge>
                 {estado === 'parcial' && (
                   <span className="text-body-sm text-tertiary">
-                    falta {faltan === 1 ? '1 factura' : `${faltan} facturas`}
+                    {fila.pagosHechos} de {fila.pagosEsperados}
+                    <span className="sr-only"> facturas</span>
                   </span>
                 )}
               </div>
