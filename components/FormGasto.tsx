@@ -23,6 +23,7 @@ import {
 import type { CompraCuotasDetalle } from '@/lib/schemas/compraCuotas'
 import type { Comercio } from '@/lib/schemas/comercio'
 import { Card, TituloCard, Banner, campo, botonPrimario } from '@/components/ds'
+import { BarraAccion } from '@/components/BarraAccion'
 import { Icono } from '@/components/Icono'
 import { CampoImporte, type CampoImporteHandle } from '@/components/CampoImporte'
 import { CampoSelect } from '@/components/CampoSelect'
@@ -301,9 +302,14 @@ export function FormGasto({
   const importeCentavos = parsearImporte(mostrar(importe)) ?? 0
   const sugerido = !elegido?.esFijo && umbral !== null && importeCentavos > umbral
   const puntualActivo = forzado ?? sugerido
+  const plan = !movimiento && cuotas >= 2 ? resumenPlan(importeCentavos, cuotas, fecha) : null
+  // El botón está siempre a la vista: apagado, dice qué falta para prenderse.
+  const falta = estaVacio(importe) ? 'Falta el importe' : comercioId === '' ? 'Falta el comercio' : null
 
   return (
-    <form ref={formRef} action={enviar} className="gap-space-md flex flex-col">
+    // `data-tarea`: el layout esconde la bottom-nav y el FAB, y `BarraAccion`
+    // ocupa ese lugar con el botón de guardar.
+    <form ref={formRef} action={enviar} data-tarea className="gap-space-md flex flex-col">
       {base && <input type="hidden" name="id" value={base.id} />}
       <input type="hidden" name="comercioId" value={comercioId} />
       <input type="hidden" name="formaPago" value={formaPago} />
@@ -334,57 +340,6 @@ export function FormGasto({
           autoFocus={!esEdicion}
         />
       </Card>
-
-      {/* Al editar un movimiento suelto no tiene sentido: convertir un gasto
-          ya cargado en una compra en cuotas (o viceversa) es otra operación,
-          no una edición, y dejar el stepper visible ahí sería un control a la
-          vista que no hace nada. Al editar una compra sí se muestra —achicar
-          el plan es la forma de registrar una baja o una devolución— con el
-          piso en `minimoCuotas`: las cuotas ya transcurridas no se pueden
-          borrar, quedan pagadas. */}
-      {!movimiento && (
-        <Card>
-          <TituloCard>Cuotas</TituloCard>
-          <div className="gap-space-lg flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setCuotas((c) => Math.max(minimoCuotas, c - 1))}
-              disabled={cuotas === minimoCuotas}
-              aria-label="Menos cuotas"
-              className="bg-surface-container-high text-on-surface flex h-11 w-11 items-center justify-center rounded-lg transition-transform active:scale-95 disabled:opacity-40"
-            >
-              <Icono nombre="remove" className="text-[20px]" />
-            </button>
-            <span className="text-headline-sm text-on-surface w-8 text-center tabular-nums">
-              {cuotas}
-            </span>
-            <button
-              type="button"
-              onClick={() => setCuotas((c) => Math.min(48, c + 1))}
-              disabled={cuotas === 48}
-              aria-label="Más cuotas"
-              className="bg-surface-container-high text-on-surface flex h-11 w-11 items-center justify-center rounded-lg transition-transform active:scale-95 disabled:opacity-40"
-            >
-              <Icono nombre="add" className="text-[20px]" />
-            </button>
-          </div>
-
-          {cuotas >= 2 &&
-            (() => {
-              const cuota = parsearImporte(mostrar(importe)) ?? 0
-              const { total, desde, hasta } = resumenPlan(cuota, cuotas, fecha)
-              return (
-                <Banner icono="credit_card">
-                  <span className="text-on-surface">
-                    {cuotas} cuotas de {formatoARS(cuota)} ={' '}
-                    <span className="text-primary">{formatoARS(total)}</span>. De{' '}
-                    {nombreMes(desde)} a {nombreMes(hasta)}.
-                  </span>
-                </Banner>
-              )
-            })()}
-        </Card>
-      )}
 
       <Card>
         <TituloCard>Comercio</TituloCard>
@@ -510,6 +465,64 @@ export function FormGasto({
               }}
             />
           )}
+          {/* Al editar un movimiento suelto no tiene sentido: convertir un gasto
+              ya cargado en una compra en cuotas (o viceversa) es otra operación,
+              no una edición, y dejar el stepper visible ahí sería un control a la
+              vista que no hace nada. Al editar una compra sí se muestra —achicar
+              el plan es la forma de registrar una baja o una devolución— con el
+              piso en `minimoCuotas`: las cuotas ya transcurridas no se pueden
+              borrar, quedan pagadas.
+
+              Es un renglón y no una card propia: casi siempre es 1. Y se ve con
+              cualquier forma de pago, porque el valor viaja siempre: escondido,
+              un 3 olvidado se guardaría sin que nadie lo vea. */}
+          {!movimiento && (
+            <div className="flex items-center justify-between">
+              <span id="cuotas-titulo" className="text-body-md text-on-surface">
+                Cuotas
+              </span>
+              <div
+                role="group"
+                aria-labelledby="cuotas-titulo"
+                className="gap-space-sm flex items-center"
+              >
+                <button
+                  type="button"
+                  onClick={() => setCuotas((c) => Math.max(minimoCuotas, c - 1))}
+                  disabled={cuotas === minimoCuotas}
+                  aria-label="Menos cuotas"
+                  className="bg-surface-container-high text-on-surface flex h-11 w-11 items-center justify-center rounded-lg transition-transform active:scale-95 disabled:opacity-40"
+                >
+                  <Icono nombre="remove" className="text-[20px]" />
+                </button>
+                <span
+                  aria-live="polite"
+                  className="text-headline-sm text-on-surface w-8 text-center tabular-nums"
+                >
+                  {cuotas}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCuotas((c) => Math.min(48, c + 1))}
+                  disabled={cuotas === 48}
+                  aria-label="Más cuotas"
+                  className="bg-surface-container-high text-on-surface flex h-11 w-11 items-center justify-center rounded-lg transition-transform active:scale-95 disabled:opacity-40"
+                >
+                  <Icono nombre="add" className="text-[20px]" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {plan && (
+            <Banner icono="credit_card">
+              <span className="text-on-surface">
+                {cuotas} cuotas de {formatoARS(importeCentavos)} ={' '}
+                <span className="text-primary">{formatoARS(plan.total)}</span>. De{' '}
+                {nombreMes(plan.desde)} a {nombreMes(plan.hasta)}.
+              </span>
+            </Banner>
+          )}
         </fieldset>
       </Card>
 
@@ -610,14 +623,21 @@ export function FormGasto({
         </div>
       </Card>
 
-      <button
-        type="submit"
-        disabled={pendiente || comercioId === '' || estaVacio(importe)}
-        className={botonPrimario}
-      >
-        <Icono nombre={pendiente ? 'hourglass_top' : 'check'} className="text-[20px]" />
-        {pendiente ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Guardar'}
-      </button>
+      <BarraAccion pegada>
+        <button
+          type="submit"
+          disabled={pendiente || falta !== null}
+          className={cn(
+            botonPrimario,
+            falta && 'bg-surface-container-high text-on-surface-variant disabled:opacity-100',
+          )}
+        >
+          {!falta && (
+            <Icono nombre={pendiente ? 'hourglass_top' : 'check'} className="text-[20px]" />
+          )}
+          {pendiente ? 'Guardando…' : (falta ?? (esEdicion ? 'Guardar cambios' : 'Guardar'))}
+        </button>
+      </BarraAccion>
 
       {esEdicion && (
         // Borrar va último y en rojo sobre fondo plano: es destructivo, no

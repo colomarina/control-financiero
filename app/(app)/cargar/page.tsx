@@ -11,6 +11,7 @@ import {
 import { umbralesPuntual } from '@/lib/core/puntuales'
 import { getTarjetas } from '@/lib/db/tarjetas'
 import { tarjetasParaCargar, ultimaTarjetaPorComercio, tarjetaMasUsada } from '@/lib/core/tarjetas'
+import { BotonVolver } from '@/components/BotonVolver'
 import { FormGasto } from '@/components/FormGasto'
 
 export default async function CargarPage() {
@@ -32,7 +33,8 @@ export default async function CargarPage() {
 
   return (
     <div className="gap-space-lg flex flex-col">
-      <header>
+      <header className="flex flex-col items-start">
+        <BotonVolver />
         <h1 className="text-headline-lg-mobile text-on-surface">Cargar gasto</h1>
       </header>
 

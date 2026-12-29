@@ -19,6 +19,7 @@ import { formatoARS } from '@/lib/core/dinero'
 import { Card, TituloCard, MontoHero, Barra, ItemLista, Separador, Monto, type Semaforo } from '@/components/ds'
 import { getTarjetas } from '@/lib/db/tarjetas'
 import { tarjetasParaCargar } from '@/lib/core/tarjetas'
+import { BotonVolver } from '@/components/BotonVolver'
 import { FormGasto } from '@/components/FormGasto'
 
 type EstadoCuota = 'pagada' | 'actual' | 'pendiente'
@@ -94,8 +95,9 @@ export default async function CompraEnCuotasPage({
 
   return (
     <div className="gap-space-lg flex flex-col">
-      <header>
-        <h1 className="text-headline-lg-mobile text-on-surface truncate">{compra.comercio}</h1>
+      <header className="flex flex-col items-start">
+        <BotonVolver />
+        <h1 className="text-headline-lg-mobile text-on-surface w-full truncate">{compra.comercio}</h1>
         <p className="text-body-sm text-on-surface-variant">
           Comprado el {fechaLarga(compra.fecha)}
         </p>
