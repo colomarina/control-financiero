@@ -15,10 +15,13 @@ import { Icono } from '@/components/Icono'
  * Desde `lg` (1024 px) la barra lateral reemplaza al header, la bottom-nav y el
  * FAB. Lo decide el CSS y no el server: así no hay salto al cargar y responde
  * al achicar la ventana.
+ *
+ * Una pantalla que marca `data-tarea` tiene su propio botón principal fijo
+ * abajo (`/presupuesto/cerrar`): ahí la bottom-nav y el FAB se esconden.
  */
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
-    <div className="flex min-h-dvh flex-col lg:pl-56">
+    <div className="group/app flex min-h-dvh flex-col lg:pl-56">
       <NavLateral />
 
       <header className="border-outline-variant bg-surface/80 pt-safe fixed inset-x-0 top-0 z-40 border-b backdrop-blur-xl lg:hidden">
@@ -48,16 +51,18 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
           Es el único link de la pantalla que no tiene a dónde teñirse —ya es
           verde— así que el aviso de "voy en camino" es cambiar el + por un
           spinner. */}
-      <LinkConEstado
-        href="/cargar"
-        aria-label="Cargar gasto"
-        className="bg-primary-container text-on-primary mb-safe fixed bottom-3 left-1/2 z-50 grid size-14 -translate-x-1/2 place-items-center rounded-full shadow-[0_6px_20px_rgba(16,185,129,0.45)] transition-transform active:scale-95 lg:hidden"
-        pendiente={<Icono nombre="progress_activity" className="animate-spin text-[28px]" />}
-      >
-        <Icono nombre="add" className="text-[28px]" />
-      </LinkConEstado>
+      <div className="group-has-[[data-tarea]]/app:hidden">
+        <LinkConEstado
+          href="/cargar"
+          aria-label="Cargar gasto"
+          className="bg-primary-container text-on-primary mb-safe fixed bottom-3 left-1/2 z-50 grid size-14 -translate-x-1/2 place-items-center rounded-full shadow-[0_6px_20px_rgba(16,185,129,0.45)] transition-transform active:scale-95 lg:hidden"
+          pendiente={<Icono nombre="progress_activity" className="animate-spin text-[28px]" />}
+        >
+          <Icono nombre="add" className="text-[28px]" />
+        </LinkConEstado>
 
-      <NavMobile />
+        <NavMobile />
+      </div>
     </div>
   )
 }

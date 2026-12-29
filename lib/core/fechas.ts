@@ -127,6 +127,11 @@ export function nombreMes(mes: Mes): string {
   return `${NOMBRES[Number(m[2]) - 1]} ${m[1]}`
 }
 
+/** El mes sin el año, para adentro de una frase: `"2026-09"` -> `"septiembre"`. */
+export function nombreMesSolo(mes: Mes): string {
+  return nombreMes(mes).split(' ')[0].toLowerCase()
+}
+
 /**
  * Fecha compacta para listas de movimientos: `"2026-09-15"` -> `"15/09/26"`.
  *

@@ -3,9 +3,15 @@ import { getMovimientosDelMes } from '@/lib/db/movimientos'
 import { getPlanDelMes } from '@/lib/db/presupuesto'
 import { getComercios } from '@/lib/db/comercios'
 import { getConfig } from '@/lib/db/config'
-import { mesActual, nombreMes, sumarMeses } from '@/lib/core/fechas'
-import { presupuestoVsReal, resumenPresupuesto } from '@/lib/core/presupuesto'
-import { formatoARS } from '@/lib/core/dinero'
+import { mesAnteriorPorCerrar, puedeCerrar } from '@/lib/core/cierre'
+import { hoyISO, mesDe, nombreMes, nombreMesSolo, sumarMeses, type Mes } from '@/lib/core/fechas'
+import {
+  presupuestoVsReal,
+  resumenPresupuesto,
+  type FilaPresupuesto as Fila,
+} from '@/lib/core/presupuesto'
+import { formatoARS, sumar } from '@/lib/core/dinero'
+import { AccesoCierre } from '@/components/AccesoCierre'
 import { BotonCopiarPlan } from '@/components/BotonCopiarPlan'
 import { SelectorMes } from '@/components/SelectorMes'
 import { FilaPresupuesto } from '@/components/FilaPresupuesto'
@@ -28,14 +34,20 @@ export default async function PresupuestoPage({
   searchParams,
 }: PageProps<'/presupuesto'>) {
   const params = await searchParams
+  const hoy = hoyISO()
   const pedido = typeof params.mes === 'string' ? params.mes : null
-  const mes = pedido && MES_VALIDO.test(pedido) ? pedido : mesActual()
+  const mes = pedido && MES_VALIDO.test(pedido) ? pedido : mesDe(hoy)
 
-  const [plan, movs, comercios, config] = await Promise.all([
+  // Los primeros días del mes, el que terminó también se ofrece para cerrar.
+  const anterior = mes === mesDe(hoy) ? mesAnteriorPorCerrar(hoy) : null
+
+  const [plan, movs, comercios, config, planAnterior, movsAnterior] = await Promise.all([
     getPlanDelMes(mes),
     getMovimientosDelMes(mes),
     getComercios(),
     getConfig(),
+    anterior ? getPlanDelMes(anterior) : [],
+    anterior ? getMovimientosDelMes(anterior) : [],
   ])
 
   const filas = presupuestoVsReal(plan, movs, mes, config.umbralCercaPct)
@@ -43,6 +55,8 @@ export default async function PresupuestoPage({
 
   const enElPlan = new Set(plan.map((l) => l.comercioId))
   const disponibles = comercios.filter((c) => !enElPlan.has(c.id))
+
+  const cerrable = puedeCerrar(mes, hoy)
 
   const excedido = resumen.diferencia < 0
   const mesSiguiente = sumarMeses(mes, 1)
@@ -58,6 +72,10 @@ export default async function PresupuestoPage({
         </div>
         <SelectorMes mes={mes} />
       </header>
+
+      {anterior && (
+        <CerrarMes mes={anterior} filas={presupuestoVsReal(planAnterior, movsAnterior, anterior)} />
+      )}
 
       {filas.length === 0 ? (
         <Card className="items-center text-center">
@@ -99,6 +117,8 @@ export default async function PresupuestoPage({
             </p>
           </Card>
 
+          {cerrable && <CerrarMes mes={mes} filas={filas} />}
+
           <section className="gap-space-sm flex flex-col">
             <h2 className="text-headline-md text-on-surface px-space-xs">
               Por comercio
@@ -108,7 +128,7 @@ export default async function PresupuestoPage({
                 {filas.map((fila, i) => (
                   <li key={fila.comercioId}>
                     {i > 0 && <Separador />}
-                    <FilaPresupuesto fila={fila} mes={mes} />
+                    <FilaPresupuesto fila={fila} mes={mes} cerrable={cerrable} />
                   </li>
                 ))}
               </ul>
@@ -132,5 +152,21 @@ export default async function PresupuestoPage({
         Planificar {nombreMes(mesSiguiente)}
       </Link>
     </div>
+  )
+}
+
+/** El acceso a cerrar un mes. Sin líneas con plata no se dibuja. */
+function CerrarMes({ mes, filas }: { mes: Mes; filas: Fila[] }) {
+  const conPlata = filas.filter((f) => f.diferencia > 0)
+  if (conPlata.length === 0) return null
+
+  const total = sumar(...conPlata.map((f) => f.diferencia))
+  return (
+    <AccesoCierre
+      href={`/presupuesto/cerrar?mes=${mes}`}
+      icono="event_available"
+      titulo={`Cerrar ${nombreMesSolo(mes)}`}
+      detalle={`${conPlata.length === 1 ? '1 línea' : `${conPlata.length} líneas`} con plata · ${formatoARS(total)}`}
+    />
   )
 }

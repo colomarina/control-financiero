@@ -252,6 +252,7 @@ tira error, nada se pone en rojo — simplemente la pantalla informa mal la plat
 | Inversiones: lo invertido este mes | **solo movimientos reales** |
 | Checklist de fijos (`lib/core/fijos.ts`) | **solo movimientos reales** |
 | `/presupuesto` | **solo movimientos reales** |
+| `/presupuesto/cerrar` | **solo movimientos reales**; las cuotas del mes van aparte y solo avisan |
 | Atajos de comercio en `/cargar` | **solo movimientos reales** |
 | Umbral de compra puntual (`/cargar`, `/movimiento/[id]`) | **solo movimientos reales** |
 
@@ -599,6 +600,20 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     `BotonCopiarPlan`: la action devuelve `{ ok, mensaje } | { ok, error }` como el
     resto, y el botón muestra el toast. Un mes anterior sin plan avisa, no hace nada
     en silencio.
+- **Cerrar el mes** (`/presupuesto/cerrar`, spec en
+  `docs/superpowers/specs/2026-12-29-cerrar-mes-design.md`): cargar lo que se gastó del plan y no se
+  anotó. "Cerrar diciembre" y "Ya lo gasté" (`?comercio=`, en el `pie` de la fila) son **la misma
+  pantalla**, `FormCierre`: no separarlas. Las reglas viven en `lib/core/cierre.ts`.
+  - Solo en los últimos 7 días del mes y en meses cerrados: cargar todo el día 5 dispararía el
+    ritmo. Del 1 al 7, Presupuesto ofrece además cerrar el mes anterior.
+  - Se guardan movimientos comunes con `puntual = false` explícito. **No hay estado "cerrado"**.
+  - Una línea con una cuota ese mes arranca desmarcada: el presupuesto no ve cuotas, y cerrarla
+    duplicaría el gasto.
+  - Es un solo insert, con ids que nacen al abrir la pantalla: el mismo envío dos veces no duplica.
+    `cerrarMes` recalcula contra la base y mira esos ids antes de rechazar.
+  - `FormCierre` congela sus props al montar. Con las props vivas, la revalidación mostraría "No
+    queda nada para cerrar" justo antes de volver.
+  - `data-tarea` en una pantalla esconde la bottom-nav y el FAB: el botón principal ocupa ese lugar.
 - **Dashboard de desktop** (`components/dashboard/`, spec en
   `docs/superpowers/specs/2026-12-28-desktop-design.md`). Es la misma página del Home: los
   números se calculan una vez y el CSS elige entre las cards del celular y el dashboard.

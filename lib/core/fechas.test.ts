@@ -11,6 +11,7 @@ import {
   mesesEntre,
   mesesAnteriores,
   nombreMes,
+  nombreMesSolo,
   fechaCorta,
   fechaLarga,
   horaEnZona,
@@ -196,4 +197,10 @@ describe('aFechaLocal / desdeFechaLocal', () => {
 it('horaEnZona da la hora de Buenos Aires, no la del server', () => {
   expect(horaEnZona(new Date('2026-12-29T14:05:00Z'))).toBe('11:05')
   expect(horaEnZona(new Date('2026-12-29T03:00:00Z'))).toBe('00:00')
+})
+
+describe('nombreMesSolo', () => {
+  it('da el mes sin año y en minúscula', () => {
+    expect(nombreMesSolo('2026-12')).toBe('diciembre')
+  })
 })

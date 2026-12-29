@@ -1,6 +1,7 @@
 import { formatoARS, aPesos } from '@/lib/core/dinero'
 import type { FilaPresupuesto as Fila, EstadoPresupuesto } from '@/lib/core/presupuesto'
 import { guardarLineaDirecto, quitarLineaDirecto } from '@/app/actions/presupuesto'
+import { AccesoCierre } from '@/components/AccesoCierre'
 import { FilaEditable } from '@/components/FilaEditable'
 import { Barra, Monto, campo, etiqueta, type Semaforo } from '@/components/ds'
 
@@ -18,7 +19,16 @@ const TONO: Record<EstadoPresupuesto, Semaforo> = {
  * es el `summary` de una `FilaEditable`; el lápiz de la derecha es la pista
  * de que se abre, igual que en el checklist de fijos y en el catálogo.
  */
-export function FilaPresupuesto({ fila, mes }: { fila: Fila; mes: string }) {
+export function FilaPresupuesto({
+  fila,
+  mes,
+  cerrable = false,
+}: {
+  fila: Fila
+  mes: string
+  /** El mes ya se puede cerrar: la fila ofrece "Ya lo gasté" si le queda plata. */
+  cerrable?: boolean
+}) {
   const { comercioId, comercio, planeado, real, diferencia, porcentajeUsado, estado } = fila
   const tono = TONO[estado]
 
@@ -26,6 +36,17 @@ export function FilaPresupuesto({ fila, mes }: { fila: Fila; mes: string }) {
     <FilaEditable
       accion={guardarLineaDirecto}
       quitar={{ accion: quitarLineaDirecto, texto: 'Quitar del plan' }}
+      pie={
+        cerrable && diferencia > 0 ? (
+          <AccesoCierre
+            href={`/presupuesto/cerrar?mes=${mes}&comercio=${comercioId}`}
+            icono="payments"
+            titulo="Ya lo gasté"
+            detalle={`Cargar los ${formatoARS(diferencia)} que quedan`}
+            enCard
+          />
+        ) : undefined
+      }
       resumen={
         <div className="py-space-sm pl-space-sm gap-space-sm flex flex-col">
           <div className="gap-space-sm flex items-baseline justify-between">
