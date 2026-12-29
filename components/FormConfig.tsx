@@ -171,38 +171,6 @@ export function FormConfig({ config }: { config: Config }) {
           ayuda="Cuántos meses cerrados mira el promedio que se usa al arranque del mes."
         />
       </SeccionParametros>
-
-      <SeccionParametros
-        titulo="Contexto"
-        contador={`Objetivo ${formatoCorto(config.objetivoGastoMensualCentavos)}`}
-      >
-        <Campo
-          id="sueldo"
-          rotulo="Sueldo mensual"
-          importe={config.sueldoCentavos}
-        />
-
-        <Campo
-          id="objetivoGasto"
-          rotulo="Objetivo mensual de gasto"
-          importe={config.objetivoGastoMensualCentavos}
-        />
-
-        <div className="gap-space-sm grid grid-cols-2">
-          <Campo
-            id="objetivoAhorroUsd"
-            rotulo="Ahorro USD / mes"
-            type="number"
-            min={0}
-            defaultValue={config.objetivoAhorroUsd}
-          />
-          <Campo
-            id="cotizacionUsd"
-            rotulo="Cotización USD"
-            importe={config.cotizacionUsdCentavos}
-          />
-        </div>
-      </SeccionParametros>
     </>
   )
 }

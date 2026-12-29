@@ -5,13 +5,6 @@ const schema = z
   .object({
     topeTarjetaCentavos: z.int().nonnegative(),
     topeEfectivoCentavos: z.int().nonnegative(),
-    sueldoCentavos: z.int().nonnegative(),
-    objetivoGastoMensualCentavos: z.int().nonnegative(),
-    cotizacionUsdCentavos: z.int().nonnegative(),
-    objetivoAhorroUsd: z.coerce
-      .number()
-      .int('El ahorro en USD tiene que ser un número entero')
-      .nonnegative('El ahorro en USD no puede ser negativo'),
     umbralCercaPct: z.coerce
       .number()
       .int()
@@ -39,15 +32,11 @@ export type Parametros = z.infer<typeof schema>
 const CAMPOS_PLATA = [
   ['topeTarjeta', 'topeTarjetaCentavos', 'Tope tarjeta'],
   ['topeEfectivo', 'topeEfectivoCentavos', 'Tope efectivo y transferencias'],
-  ['sueldo', 'sueldoCentavos', 'Sueldo mensual'],
-  ['objetivoGasto', 'objetivoGastoMensualCentavos', 'Objetivo mensual de gasto'],
-  ['cotizacionUsd', 'cotizacionUsdCentavos', 'Cotización USD'],
   ['metaMinimo', 'metaMinimoCentavos', 'Mínimo del resumen'],
   ['metaColchon', 'metaColchonCentavos', 'Colchón'],
 ] as const
 
 const CAMPOS_NUMERO = [
-  'objetivoAhorroUsd',
   'umbralCercaPct',
   'mesesHistorico',
   'metaDiaCierre',

@@ -14,7 +14,7 @@ export default function CargandoConfig() {
         <Esqueleto className="h-9 w-52" />
         <div className="gap-space-md grid grid-cols-1 items-start lg:grid-cols-2">
           <div className="gap-space-md flex flex-col">
-            {[0, 1, 2, 3].map((i) => (
+            {[0, 1, 2].map((i) => (
               <Esqueleto key={i} className="h-14 w-full rounded-xl" />
             ))}
           </div>

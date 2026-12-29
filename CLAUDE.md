@@ -425,6 +425,8 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
   - **Cada sección de parámetros de Config es su propio formulario**, con su Guardar. `leerParametros`
     (`lib/schemas/config.ts`) devuelve solo los campos que llegaron: leer un ausente como 0 borraría lo
     que guardó otra sección. Hay test.
+  - Sueldo, objetivo de gasto, ahorro en USD y cotización siguen en la tabla `config`, pero ya no se
+    editan: ninguna pantalla los usaba.
   - Un importe precargado en un campo va con `importeParaCampo`, nunca con `aPesos`: "1500.5" se vuelve a
     leer como $15.005, porque el punto separa miles.
   - Lo que va adentro **no lleva `Card` propia**: la `Seccion` ya pone el fondo

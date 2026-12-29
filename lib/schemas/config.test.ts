@@ -30,8 +30,8 @@ describe('leerParametros', () => {
   })
 
   it('rechaza basura, negativos y valores fuera de rango', () => {
-    expect(leerParametros(form({ sueldo: 'abc' })).ok).toBe(false)
-    expect(leerParametros(form({ sueldo: '-5' })).ok).toBe(false)
+    expect(leerParametros(form({ topeTarjeta: 'abc' })).ok).toBe(false)
+    expect(leerParametros(form({ topeTarjeta: '-5' })).ok).toBe(false)
     expect(leerParametros(form({ metaDiaCierre: '32' })).ok).toBe(false)
     expect(leerParametros(form({ mesesHistorico: '' })).ok).toBe(false)
   })
