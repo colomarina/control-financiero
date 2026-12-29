@@ -599,11 +599,13 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
     tienen que seguir afuera. El navegador los pide por su cuenta —el manifest a veces sin
     cookies— y un redirect al login rompe la instalación.
 - **Presupuesto: "Listo" y "Mover plata"**. Gastar justo lo planeado es el estado `completo`
-  ("Listo ✓", verde, al fondo de la lista). Y `MoverPlata` pasa lo no gastado del plan de un
+  ("Listo ✓", al fondo de la lista, en una sola línea y sin barra). Y `MoverPlata` pasa lo no gastado del plan de un
   comercio al de otro en el mismo mes —"no hubo fulbito, esa plata fue a la carnicería"—: se
   reescribe el plan, nunca los movimientos. Las reglas viven en `moverPlata`
   (`lib/core/presupuesto.ts`): solo se mueve lo que no se gastó, y el destino puede no estar
   en el plan. Las dos líneas van en un solo upsert (`reescribirLineas`), que es atómico.
+  - En desktop, resumen y acciones a la izquierda y comercios a la derecha, con una sola copia de cada
+    pieza: son formularios y dibujarlos dos veces duplicaría los `id`. El orden lo da el grid.
   - "Copiar el plan del mes anterior" (solo aparece con el mes vacío) es
     `BotonCopiarPlan`: la action devuelve `{ ok, mensaje } | { ok, error }` como el
     resto, y el botón muestra el toast. Un mes anterior sin plan avisa, no hace nada
