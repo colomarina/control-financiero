@@ -7,7 +7,7 @@ export default function CargandoInversiones() {
       <div data-ancho="completo" className="gap-space-md mx-auto flex w-full max-w-[70rem] flex-col">
         <div className="flex items-center justify-between">
           <Esqueleto className="h-10 w-40" />
-          <Esqueleto className="h-11 w-36" />
+          <Esqueleto className="h-11 w-36 lg:w-52" />
         </div>
         <div className="gap-space-md grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <Card>
