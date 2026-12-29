@@ -16,7 +16,7 @@ export function SelectorMes({ mes }: { mes: string }) {
 
   const flecha =
     'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high ' +
-    'grid size-10 place-items-center rounded-full transition-colors'
+    'grid size-11 place-items-center rounded-full transition-colors'
 
   return (
     <div className="bg-surface-container rounded-xl p-space-xs flex items-center justify-between">

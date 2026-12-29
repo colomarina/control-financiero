@@ -52,6 +52,15 @@ export function formatoARS(centavos: number): string {
 }
 
 /**
+ * Una estimación o un promedio, en pesos enteros: `formatoEstimado(150050)` ->
+ * "$1.501". Los centavos de un número proyectado son falsa precisión. Un
+ * importe que pasó de verdad va con `formatoARS`.
+ */
+export function formatoEstimado(centavos: number): string {
+  return formatoARS(Math.round(centavos / 100) * 100)
+}
+
+/**
  * Un importe corto para los gráficos: "$2,46 M", "$800 mil". Redondea, así que
  * nunca reemplaza al importe exacto: va donde ese importe también está.
  */

@@ -38,7 +38,7 @@ export default function ErrorPantalla({
           Reintentar
         </button>
 
-        <Link href="/" className={botonSecundario}>
+        <Link href="/" className={`${botonSecundario} flex items-center`}>
           Ir al inicio
         </Link>
 

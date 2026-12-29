@@ -49,7 +49,7 @@ export function BotonPrivado() {
       aria-pressed={privado}
       aria-label={privado ? 'Mostrar importes' : 'Ocultar importes'}
       className={cn(
-        'grid size-10 shrink-0 place-items-center rounded-full transition-colors active:scale-95',
+        'grid size-11 shrink-0 place-items-center rounded-full transition-colors active:scale-95',
         privado
           ? 'bg-primary/15 text-primary'
           : 'bg-surface-container-high text-on-surface-variant',

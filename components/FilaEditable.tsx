@@ -86,7 +86,9 @@ export function FilaEditable({
     <details
       open={abierta}
       onToggle={(e) => setAbierta(e.currentTarget.open)}
-      className="group"
+      // Con nombre: esta fila vive adentro de una `Seccion`, que también es un
+      // `group`, y un `group-open` a secas se prendía con la sección abierta.
+      className="group/fila"
     >
       <summary className="hover:bg-surface-container-high cursor-pointer list-none rounded-lg transition-colors select-none">
         {/* El padding lo trae cada `resumen` (una `ItemLista`, o el bloque
@@ -98,12 +100,12 @@ export function FilaEditable({
             className={cn(
               'grid size-8 shrink-0 place-items-center rounded-full transition-colors',
               'bg-surface-container-highest text-on-surface-variant',
-              'group-open:bg-primary/10 group-open:text-primary',
+              'group-open/fila:bg-primary/10 group-open/fila:text-primary',
             )}
           >
             <Icono
               nombre="edit"
-              className="text-[18px] transition-transform group-open:rotate-12"
+              className="text-[18px] transition-transform group-open/fila:rotate-12"
             />
           </span>
           <span className="sr-only">Editar</span>

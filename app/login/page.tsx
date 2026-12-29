@@ -13,7 +13,7 @@ export default function LoginPage() {
   const campo =
     'bg-surface-container-high text-on-surface placeholder:text-on-surface-variant/60 ' +
     'border-outline-variant focus:border-primary focus:ring-primary/30 w-full rounded-lg ' +
-    'border px-space-sm py-2.5 text-body-md outline-none focus:ring-2'
+    'border px-space-sm py-2.5 text-body-lg lg:text-body-md outline-none focus:ring-2'
 
   return (
     <main className="px-margin-mobile flex min-h-dvh items-center justify-center">

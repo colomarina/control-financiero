@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { guardarLineaPlan } from '@/app/actions/presupuesto'
 import type { Comercio } from '@/lib/schemas/comercio'
-import { Card, campo, botonPrimario, etiqueta } from '@/components/ds'
+import { Card, campo, botonPrimario, etiqueta, resumenAgregar } from '@/components/ds'
 import { CampoSelect } from '@/components/CampoSelect'
 import { Icono } from '@/components/Icono'
 
@@ -35,7 +35,7 @@ export function AltaLineaPlan({ comercios, mes }: { comercios: Comercio[]; mes: 
   return (
     <Card>
       <details>
-        <summary className="text-body-md text-on-surface gap-space-sm flex cursor-pointer list-none items-center">
+        <summary className={resumenAgregar.md}>
           <Icono nombre="add_circle" className="text-primary text-[20px]" />
           Agregar un comercio al plan
         </summary>

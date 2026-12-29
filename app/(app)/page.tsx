@@ -22,7 +22,7 @@ import { recorridoDelMes } from '@/lib/core/recorrido'
 import { resumenTope, disponiblePorDia } from '@/lib/core/topes'
 import { checklistFijos, fijosPendientes, contadorFijos } from '@/lib/core/fijos'
 import { prediccionDelTope, superaElTope, margenDisponible } from '@/lib/core/prediccion'
-import { formatoARS } from '@/lib/core/dinero'
+import { formatoARS, formatoEstimado } from '@/lib/core/dinero'
 import { BarraTope } from '@/components/BarraTope'
 import { MovimientosMes } from '@/components/MovimientosMes'
 import { Badge, Banner, ConMontos, Monto } from '@/components/ds'
@@ -224,7 +224,7 @@ export default async function HomePage() {
                   <div className="gap-space-sm flex items-baseline justify-between">
                     <span className="text-body-md text-on-surface-variant">Tarjeta</span>
                     <Monto tono={seVaAPasar ? 'atencion' : 'neutro'} className="text-headline-md">
-                      {formatoARS(prediccion.normal)}
+                      {formatoEstimado(prediccion.normal)}
                     </Monto>
                   </div>
                   {prediccionEfectivo.status === 'proyeccion' && (
@@ -233,7 +233,7 @@ export default async function HomePage() {
                         Efectivo y transferencias
                       </span>
                       <Monto tono={efectivoSePasa ? 'atencion' : 'neutro'}>
-                        {formatoARS(prediccionEfectivo.normal)}
+                        {formatoEstimado(prediccionEfectivo.normal)}
                       </Monto>
                     </div>
                   )}
@@ -245,12 +245,12 @@ export default async function HomePage() {
               <>
                 <p className="text-body-sm text-on-surface-variant">
                   <ConMontos>
-                    {`Tarjeta entre ${formatoARS(prediccion.optimista)} y ${formatoARS(prediccion.pesimista)} · ` +
+                    {`Tarjeta entre ${formatoEstimado(prediccion.optimista)} y ${formatoEstimado(prediccion.pesimista)} · ` +
                       `quedan ${prediccion.diasRestantes} ${prediccion.diasRestantes === 1 ? 'día' : 'días'}`}
                   </ConMontos>
                 </p>
                 <p className="text-body-sm text-on-surface-variant">
-                  <ConMontos>{`Ritmo ~${formatoARS(prediccion.ritmoDiario)}/día`}</ConMontos>
+                  <ConMontos>{`Ritmo ~${formatoEstimado(prediccion.ritmoDiario)}/día`}</ConMontos>
                 </p>
                 {puntualesMes.length > 0 && (
                   <p className="text-body-sm text-on-surface-variant">
@@ -267,7 +267,7 @@ export default async function HomePage() {
                 {prediccion.puntualesEsperados > 0 && (
                   <p className="text-body-sm text-on-surface-variant">
                     <ConMontos>
-                      {`Incluye ~${formatoARS(prediccion.puntualesEsperados)} de compras grandes que solés hacer`}
+                      {`Incluye ~${formatoEstimado(prediccion.puntualesEsperados)} de compras grandes que solés hacer`}
                     </ConMontos>
                   </p>
                 )}
