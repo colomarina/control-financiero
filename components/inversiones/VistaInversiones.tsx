@@ -39,7 +39,11 @@ export function VistaInversiones(d: DatosInversiones) {
             <MontoHero className="lg:text-display-currency">{formatoUSD(c.valor)}</MontoHero>
             <Monto className="text-body-md text-on-surface-variant">{formatoARS(redondo(valorPesos))}</Monto>
           </div>
-          <Partes cartera={c} />
+          {/* En desktop la card se estira hasta las del costado: la barra va al pie
+              para que el aire no quede como un hueco abajo. */}
+          <div className="lg:mt-auto">
+            <Partes cartera={c} />
+          </div>
         </Card>
 
         <div className="gap-space-md grid">

@@ -94,6 +94,14 @@ export default async function InversionesPage() {
 }
 
 function Marco({ detalle, children }: { detalle?: string | null; children: ReactNode }) {
+  // En el celular se ve "Cargar": con el texto entero, el título y la hora de
+  // los precios quedaban apretados. El nombre completo sigue para el lector.
+  const cargar = (
+    <span>
+      Cargar<span className="max-lg:sr-only"> compra</span>
+    </span>
+  )
+
   return (
     <div
       data-ancho="completo"
@@ -111,12 +119,12 @@ function Marco({ detalle, children }: { detalle?: string | null; children: React
           pendiente={
             <>
               <Icono nombre="progress_activity" className="animate-spin text-[20px]" />
-              Cargar compra
+              {cargar}
             </>
           }
         >
           <Icono nombre="add" className="text-[20px]" />
-          Cargar compra
+          {cargar}
         </LinkConEstado>
       </header>
       {children}
