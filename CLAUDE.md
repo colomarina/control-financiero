@@ -675,6 +675,10 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   comercio y meta del banco. Veredicto: `no` (no entra en el tope), `justo` (entra pero el
   cierre se pasa), `si`. Es un GET (`next/form`) y no guarda nada. Recibe la misma lista que
   el cierre estimado: movimientos reales y las cuotas del mes aparte.
+  - Con el tope ya pasado, el motivo cuenta el exceso total ("Ya te pasaste $X. Con este gasto
+    serían $Y"), no solo el gasto: `margenDisponible` se corta en cero y no alcanza para eso.
+  - El monto es el `CampoImporte` de Cargar, con `enviaConEnter`. Ese Enter manda el formulario a
+    mano: cancelar el `beforeinput` también cancela el envío del navegador.
 - **Compras en cuotas**: la compra se guarda **una sola vez** (`compras_cuotas` + la vista
   `compras_cuotas_detalle`, DDL en `supabase/schema.sql`) y las cuotas **no se guardan
   nunca**: las deriva `lib/core/cuotas.ts` mes a mes, materializadas como objetos que cumplen

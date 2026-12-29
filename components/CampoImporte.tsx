@@ -33,12 +33,15 @@ export function CampoImporte({
   valor,
   onChange,
   autoFocus = false,
+  enviaConEnter = false,
   ref: handle,
 }: {
   valor: Importe
   onChange: (i: Importe) => void
   /** Solo en un alta: al editar, el teclado abierto taparía el resto. */
   autoFocus?: boolean
+  /** Para un formulario de un solo dato obligatorio, como el simulador: Enter lo manda. */
+  enviaConEnter?: boolean
   /** Para que el formulario lo vuelva a enfocar después de guardar. */
   ref?: Ref<CampoImporteHandle>
 }) {
@@ -96,7 +99,7 @@ export function CampoImporte({
         ref={ref}
         aria-label="Importe"
         inputMode="decimal"
-        enterKeyHint="done"
+        enterKeyHint={enviaConEnter ? 'go' : 'done'}
         autoComplete="off"
         autoFocus={autoFocus}
         value={vacio ? '' : mostrar(valor)}
@@ -112,10 +115,12 @@ export function CampoImporte({
         // Enter en el teclado del celular cierra el teclado en vez de mandar
         // el formulario a medio llenar.
         onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            e.currentTarget.blur()
-          }
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          e.currentTarget.blur()
+          // A mano: cancelar el `beforeinput` del Enter también cancela el envío
+          // que haría el navegador.
+          if (enviaConEnter && !vacio) e.currentTarget.form?.requestSubmit()
         }}
         // Ancho a medida del número para que el `$` quede pegado. A mano y no
         // con `field-sizing`, que Safari de iPhone todavía no soporta en todas

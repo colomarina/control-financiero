@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { MovimientoDetalle } from '@/lib/schemas/movimiento'
+import type { GastoFijoDetalle } from '@/lib/schemas/gastoFijo'
 import type { Tarjeta } from '@/lib/schemas/tarjeta'
 import type { LineaPresupuestoDetalle } from '@/lib/schemas/presupuesto'
 import { simularGasto, parsearMedio, valorDeMedio, type Medio } from './simulador'
@@ -91,6 +92,41 @@ describe('simularGasto: veredicto', () => {
     const r = simularGasto({ ...base, monto: 4_500_000, medio: visa })
     expect(r.veredicto).toBe('no')
     expect(r.motivos[0].texto).toBe('Te quedan $40.000: con este gasto te pasás $5.000 del tope.')
+  })
+
+  it('no: con el tope ya pasado, suma lo que venía de antes', () => {
+    // Noviembre lleva $10.000 y el tope es $8.000.
+    const r = simularGasto({ ...base, monto: 300_000, medio: visa, config: { ...base.config, topeTarjetaCentavos: 800_000 } })
+    expect(r.veredicto).toBe('no')
+    expect(r.motivos[0].texto).toBe('Ya te pasaste $2.000. Con este gasto serían $5.000.')
+  })
+
+  it('no: justo en el tope, el exceso es el gasto entero', () => {
+    const r = simularGasto({ ...base, monto: 300_000, medio: visa, config: { ...base.config, topeTarjetaCentavos: 1_000_000 } })
+    expect(r.motivos[0].texto).toBe('Te quedan $0: con este gasto te pasás $3.000 del tope.')
+  })
+
+  it('no: los fijos sin pagar se llevan lo que queda y más', () => {
+    // Quedan $1.000 y falta un fijo de $4.000: $3.000 de exceso, más el gasto.
+    const fijo: GastoFijoDetalle = {
+      id: 'f1',
+      comercioId: '00000000-0000-4000-8000-000000000009',
+      comercio: 'Luz',
+      estimadoCentavos: 400_000,
+      vencimiento: null,
+      pagosEsperados: 1,
+      activo: true,
+    }
+    const r = simularGasto({
+      ...base,
+      monto: 200_000,
+      medio: visa,
+      fijos: [fijo],
+      config: { ...base.config, topeTarjetaCentavos: 1_100_000 },
+    })
+    expect(r.motivos[0].texto).toBe(
+      'Lo que queda ya es de los fijos sin pagar: con este gasto te pasás $5.000 del tope.',
+    )
   })
 
   it('entra como puntual: el cierre sube lo gastado, no lo multiplica por los días', () => {
