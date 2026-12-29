@@ -583,6 +583,8 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   Apagado, el botón dice qué falta ("Falta el importe").
 - **Cuotas es un renglón de Forma de pago**, no una card: casi siempre es 1. Se ve con cualquier forma
   de pago porque el valor viaja siempre, y escondido se guardaría un plan sin que nadie lo vea.
+- **El banco ya no se carga a mano**: lo dice la tarjeta. `FormGasto` lo manda oculto al editar para
+  no borrar el histórico del Excel, que el buscador sigue mirando.
 - **"Compra puntual" lleva una ⓘ con popover** que explica qué es. Popover y no tooltip:
   en el celular no hay hover.
 - **PWA** (etapa 5, primera parte): `app/manifest.ts`, `public/sw.js` + `RegistrarSW`, e
