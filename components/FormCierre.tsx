@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { cerrarMes, deshacerCierre } from '@/app/actions/cierre'
 import { problemaDeMonto, type LineaCierre } from '@/lib/core/cierre'
-import { formatoARS, parsearImporte, sumar } from '@/lib/core/dinero'
+import { formatoARS, parsearImporte, sumar, importeParaCampo } from '@/lib/core/dinero'
 import { fechaCorta, nombreMesSolo } from '@/lib/core/fechas'
 import { usaTarjeta } from '@/lib/core/tarjetas'
 import {
@@ -41,8 +41,6 @@ type Edicion = {
   formaPago: FormaPago | null
   tarjetaId: string | null
 }
-
-const sinSigno = (centavos: number) => formatoARS(centavos).replace('$', '')
 
 const OPCIONES_FORMA = FORMAS_PAGO.map((f) => ({ valor: f, etiqueta: ETIQUETA_FORMA_PAGO[f] }))
 
@@ -87,7 +85,7 @@ export function FormCierre(props: {
           // Si entró por esa línea, ya la eligió.
           marcada: sola || !l.conCuota,
           abierta: false,
-          monto: sinSigno(l.falta),
+          monto: importeParaCampo(l.falta),
           formaPago: l.formaPago,
           tarjetaId: l.tarjetaId,
         },

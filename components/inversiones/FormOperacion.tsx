@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { eliminarOperacion, guardarOperacion, sugerirPrecio } from '@/app/actions/inversiones'
 import { buscarActivos, type OpcionActivo } from '@/lib/core/activos'
-import { formatoARS, parsearImporte } from '@/lib/core/dinero'
+import { formatoARS, parsearImporte, importeParaCampo } from '@/lib/core/dinero'
 import { importeEnPesos } from '@/lib/core/inversiones'
 import type { Operacion } from '@/lib/schemas/operacion'
 import { CampoFecha } from '@/components/CampoFecha'
@@ -26,8 +26,6 @@ const GUARDAR: Record<TipoForm, string> = {
   venta: 'Guardar venta',
   cobro: 'Guardar cobro',
 }
-
-const sinPeso = (centavos: number) => formatoARS(centavos).replace('$', '')
 
 /**
  * Cargar o editar una operación. Uno solo para las dos cosas, como
@@ -82,7 +80,7 @@ export function FormOperacion({
     if (nro !== pedido.current) return
     setBuscando(false)
     setSinPrecio(sugerido === null)
-    setImporte(sugerido === null ? '' : sinPeso(sugerido))
+    setImporte(sugerido === null ? '' : importeParaCampo(sugerido))
     setAproximado(sugerido !== null)
   }
 
@@ -262,7 +260,7 @@ export function FormOperacion({
               name="cobrado"
               inputMode="decimal"
               autoComplete="off"
-              defaultValue={sinPeso(operacion.cobradoUsdCentavos)}
+              defaultValue={importeParaCampo(operacion.cobradoUsdCentavos)}
               className={cn(campo, 'tabular-nums')}
             />
           </div>
@@ -290,10 +288,10 @@ export function FormOperacion({
 const nombrar = (o: OpcionActivo) => (o.nombre === o.ticker ? o.ticker : `${o.ticker}, ${o.nombre}`)
 
 function importeInicial(o: Operacion): string {
-  if (o.arsCentavos === null) return sinPeso(o.usdCentavos)
-  if (o.tipo === 'cobro' || o.cantidad === 0) return sinPeso(o.arsCentavos)
+  if (o.arsCentavos === null) return importeParaCampo(o.usdCentavos)
+  if (o.tipo === 'cobro' || o.cantidad === 0) return importeParaCampo(o.arsCentavos)
   const cada = o.clase === 'bono' ? 100 : 1
-  return sinPeso(Math.round((o.arsCentavos * cada) / o.cantidad))
+  return importeParaCampo(Math.round((o.arsCentavos * cada) / o.cantidad))
 }
 
 /** Más de mil activos no entran en un desplegable: se busca por ticker o por nombre. */

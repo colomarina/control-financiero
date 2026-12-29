@@ -422,6 +422,11 @@ Estas reglas mandan sobre cualquier comando que toque el remoto:
   de bloques largos: abiertos obligan a scrollear tres o cuatro pantallas, plegados
   entran de una y el contador del encabezado adelanta qué hay adentro. En cada una
   arranca abierta la sección que más se usa (Catálogo y Mes a mes).
+  - **Cada sección de parámetros de Config es su propio formulario**, con su Guardar. `leerParametros`
+    (`lib/schemas/config.ts`) devuelve solo los campos que llegaron: leer un ausente como 0 borraría lo
+    que guardó otra sección. Hay test.
+  - Un importe precargado en un campo va con `importeParaCampo`, nunca con `aPesos`: "1500.5" se vuelve a
+    leer como $15.005, porque el punto separa miles.
   - Lo que va adentro **no lleva `Card` propia**: la `Seccion` ya pone el fondo
     `surface-container`. Un sub-bloque que necesite despegarse usa
     `surface-container-high` (ver `AltaComercio`, o `FiltrosMovimientos` con

@@ -3,15 +3,12 @@
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { moverPlataPlan } from '@/app/actions/presupuesto'
-import { formatoARS } from '@/lib/core/dinero'
+import { formatoARS, importeParaCampo } from '@/lib/core/dinero'
 import { disponibleParaMover, type FilaPresupuesto } from '@/lib/core/presupuesto'
 import type { Comercio } from '@/lib/schemas/comercio'
 import { Card, campo, botonPrimario, etiqueta } from '@/components/ds'
 import { CampoSelect } from '@/components/CampoSelect'
 import { Icono } from '@/components/Icono'
-
-/** El monto como lo tipearía el usuario: sin el signo, que el campo no lleva. */
-const sinSigno = (centavos: number) => formatoARS(centavos).replace('$', '')
 
 /**
  * Pasar plata del plan de un comercio a otro, dentro del mes que se mira.
@@ -52,7 +49,7 @@ export function MoverPlata({
     setOrigenId(id)
     if (id === destinoId) setDestinoId('')
     const fila = filas.find((f) => f.comercioId === id)
-    setMonto(fila ? sinSigno(disponibleParaMover(fila)) : '')
+    setMonto(fila ? importeParaCampo(disponibleParaMover(fila)) : '')
   }
 
   function enviar(formData: FormData) {

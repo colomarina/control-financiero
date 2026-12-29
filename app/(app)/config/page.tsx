@@ -32,27 +32,38 @@ export default async function ConfigPage() {
   const activos = comercios.filter((c) => c.activo).length
 
   return (
-    <div className="gap-space-md flex flex-col">
+    <div
+      data-ancho="completo"
+      className="gap-space-md mx-auto flex w-full flex-col lg:max-w-[70rem]"
+    >
       <header>
         <h1 className="text-headline-lg-mobile text-on-surface">Configuración</h1>
       </header>
 
-      {/* Las tres secciones de parámetros son un solo formulario con un solo
-          botón: los campos de una sección cerrada se envían igual. */}
-      <FormConfig config={config} />
+      {/* Igual que en Presupuesto: una columna en el celular; en desktop, los
+          ajustes a la izquierda y el catálogo en las dos filas de la derecha. */}
+      <div className="gap-space-md grid grid-cols-1 items-start lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+        <div className="gap-space-md flex min-w-0 flex-col lg:col-start-1">
+          <FormConfig config={config} />
+        </div>
 
-      <Seccion titulo="Catálogo" contador={`${activos} activos`} abierta>
-        <AltaComercio categorias={categorias} />
-        <CatalogoComercios comercios={comercios} categorias={categorias} />
-      </Seccion>
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Seccion titulo="Catálogo" contador={`${activos} activos`} abierta>
+            <AltaComercio categorias={categorias} />
+            <CatalogoComercios comercios={comercios} categorias={categorias} />
+          </Seccion>
+        </div>
 
-      <Seccion titulo="Tarjetas" contador={`${tarjetas.filter((t) => t.activa).length} activas`}>
-        <Tarjetas tarjetas={tarjetas} />
-      </Seccion>
+        <div className="gap-space-md flex min-w-0 flex-col lg:col-start-1">
+          <Seccion titulo="Tarjetas" contador={`${tarjetas.filter((t) => t.activa).length} activas`}>
+            <Tarjetas tarjetas={tarjetas} />
+          </Seccion>
 
-      <Seccion titulo="Cuenta" contador={usuario?.email ?? undefined}>
-        <FormPassword email={usuario?.email ?? ''} />
-      </Seccion>
+          <Seccion titulo="Cuenta" contador={usuario?.email ?? undefined}>
+            <FormPassword email={usuario?.email ?? ''} />
+          </Seccion>
+        </div>
+      </div>
     </div>
   )
 }

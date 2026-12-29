@@ -1,64 +1,113 @@
 'use client'
 
-import { useRef, useTransition } from 'react'
+import { useTransition, type FormEvent, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { guardarParametros } from '@/app/actions/config'
 import type { Config } from '@/lib/db/config'
-import { aPesos } from '@/lib/core/dinero'
-import { campo, botonPrimario, etiqueta } from '@/components/ds'
+import { formatoCorto, importeParaCampo, parsearImporte } from '@/lib/core/dinero'
+import { campo, botonSecundario, etiqueta } from '@/components/ds'
 import { Seccion } from '@/components/Seccion'
 
-/** Un campo con su ayuda debajo. */
+/** Un campo con su ayuda debajo. Con `importe` es plata, con puntos de miles. */
 function Campo({
   id,
   rotulo,
   ayuda,
+  importe,
   ...props
 }: {
   id: string
   rotulo: string
   ayuda?: string
+  /** El valor inicial, en centavos. */
+  importe?: number
 } & React.ComponentProps<'input'>) {
+  const plata: React.ComponentProps<'input'> =
+    importe === undefined
+      ? {}
+      : {
+          inputMode: 'decimal',
+          defaultValue: importeParaCampo(importe),
+          // Al salir del campo pone los puntos, para poder contar los ceros.
+          onBlur: (e) => {
+            const centavos = parsearImporte(e.target.value)
+            if (centavos !== null) e.target.value = importeParaCampo(centavos)
+          },
+        }
+
   return (
     <div className="gap-space-xs flex flex-col">
       <label htmlFor={id} className={etiqueta}>
         {rotulo}
       </label>
-      <input id={id} name={id} className={`${campo} tabular-nums`} {...props} />
+      <input id={id} name={id} className={`${campo} tabular-nums`} {...plata} {...props} />
       {ayuda && <p className="text-body-sm text-on-surface-variant">{ayuda}</p>}
     </div>
   )
 }
 
-export function FormConfig({ config }: { config: Config }) {
+/**
+ * Una sección con su propio formulario y su Guardar. Manda solo sus campos, y
+ * `leerParametros` guarda solo los que llegan: las otras secciones no se tocan.
+ */
+function SeccionParametros({
+  titulo,
+  contador,
+  children,
+}: {
+  titulo: string
+  /** El valor a la vista con la sección cerrada. */
+  contador: string
+  children: ReactNode
+}) {
   const [pendiente, startTransition] = useTransition()
-  const formRef = useRef<HTMLFormElement>(null)
 
-  function enviar(formData: FormData) {
+  // `onSubmit` y no `action`: con `action` React resetea el formulario al
+  // terminar, y si algo falla se perdería lo tipeado.
+  function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const datos = new FormData(e.currentTarget)
     startTransition(async () => {
-      const r = await guardarParametros(null, formData)
-      if (r?.ok) toast.success(r.mensaje)
-      else if (r) toast.error(r.error)
+      const r = await guardarParametros(datos)
+      if (r.ok) toast.success(r.mensaje)
+      else toast.error(r.error)
     })
   }
 
   return (
-    <form ref={formRef} action={enviar} className="gap-space-md flex flex-col">
-      <Seccion titulo="Topes del mes">
+    <Seccion titulo={titulo} contador={contador}>
+      <form onSubmit={enviar} className="gap-space-md flex flex-col">
+        {children}
+        <button
+          type="submit"
+          disabled={pendiente}
+          className={`${botonSecundario} disabled:opacity-40`}
+        >
+          {pendiente ? 'Guardando…' : 'Guardar'}
+        </button>
+      </form>
+    </Seccion>
+  )
+}
 
+export function FormConfig({ config }: { config: Config }) {
+  return (
+    <>
+      <SeccionParametros
+        titulo="Topes del mes"
+        contador={`${formatoCorto(config.topeTarjetaCentavos)} y ${formatoCorto(config.topeEfectivoCentavos)}`}
+      >
         <Campo
           id="topeTarjeta"
           rotulo="Tope tarjeta"
-          inputMode="decimal"
-          defaultValue={aPesos(config.topeTarjetaCentavos)}
+          importe={config.topeTarjetaCentavos}
           ayuda="Suma tarjeta de crédito, tarjeta de débito y débito automático."
         />
 
         <Campo
           id="topeEfectivo"
           rotulo="Tope efectivo y transferencias"
-          inputMode="decimal"
-          defaultValue={aPesos(config.topeEfectivoCentavos)}
+          importe={config.topeEfectivoCentavos}
           ayuda="Suma efectivo y transferencias."
         />
 
@@ -71,9 +120,12 @@ export function FormConfig({ config }: { config: Config }) {
           defaultValue={config.umbralCercaPct}
           ayuda="A partir de qué % del tope la barra pasa a ámbar. En el Excel convivían 80, 85 y 90; acá es uno solo."
         />
-      </Seccion>
+      </SeccionParametros>
 
-      <Seccion titulo="Meta de consumo con tarjeta">
+      <SeccionParametros
+        titulo="Meta de consumo con tarjeta"
+        contador={config.metaMinimoCentavos > 0 ? formatoCorto(config.metaMinimoCentavos) : 'sin meta'}
+      >
         <p className="text-body-sm text-on-surface-variant">
           El mínimo que el banco pide consumir por resumen para bonificar la cuenta. Suman
           las tarjetas marcadas en Tarjetas. No es para gastar más: es para elegir con qué
@@ -83,16 +135,14 @@ export function FormConfig({ config }: { config: Config }) {
         <Campo
           id="metaMinimo"
           rotulo="Mínimo del resumen"
-          inputMode="decimal"
-          defaultValue={aPesos(config.metaMinimoCentavos)}
+          importe={config.metaMinimoCentavos}
         />
 
         <div className="gap-space-sm grid grid-cols-2">
           <Campo
             id="metaColchon"
             rotulo="Colchón"
-            inputMode="decimal"
-            defaultValue={aPesos(config.metaColchonCentavos)}
+            importe={config.metaColchonCentavos}
             ayuda="Se suma al mínimo, por las dudas."
           />
           <Campo
@@ -105,10 +155,12 @@ export function FormConfig({ config }: { config: Config }) {
             ayuda="El más temprano en que suele cerrar."
           />
         </div>
-      </Seccion>
+      </SeccionParametros>
 
-      <Seccion titulo="Predicción">
-
+      <SeccionParametros
+        titulo="Predicción"
+        contador={`${config.mesesHistorico} ${config.mesesHistorico === 1 ? 'mes' : 'meses'}`}
+      >
         <Campo
           id="mesesHistorico"
           rotulo="Meses de histórico"
@@ -118,22 +170,22 @@ export function FormConfig({ config }: { config: Config }) {
           defaultValue={config.mesesHistorico}
           ayuda="Cuántos meses cerrados mira el promedio que se usa al arranque del mes."
         />
-      </Seccion>
+      </SeccionParametros>
 
-      <Seccion titulo="Contexto">
-
+      <SeccionParametros
+        titulo="Contexto"
+        contador={`Objetivo ${formatoCorto(config.objetivoGastoMensualCentavos)}`}
+      >
         <Campo
           id="sueldo"
           rotulo="Sueldo mensual"
-          inputMode="decimal"
-          defaultValue={aPesos(config.sueldoCentavos)}
+          importe={config.sueldoCentavos}
         />
 
         <Campo
           id="objetivoGasto"
           rotulo="Objetivo mensual de gasto"
-          inputMode="decimal"
-          defaultValue={aPesos(config.objetivoGastoMensualCentavos)}
+          importe={config.objetivoGastoMensualCentavos}
         />
 
         <div className="gap-space-sm grid grid-cols-2">
@@ -147,15 +199,10 @@ export function FormConfig({ config }: { config: Config }) {
           <Campo
             id="cotizacionUsd"
             rotulo="Cotización USD"
-            inputMode="decimal"
-            defaultValue={aPesos(config.cotizacionUsdCentavos)}
+            importe={config.cotizacionUsdCentavos}
           />
         </div>
-      </Seccion>
-
-      <button type="submit" disabled={pendiente} className={botonPrimario}>
-        {pendiente ? 'Guardando…' : 'Guardar'}
-      </button>
-    </form>
+      </SeccionParametros>
+    </>
   )
 }

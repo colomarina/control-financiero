@@ -52,6 +52,15 @@ export function formatoARS(centavos: number): string {
 }
 
 /**
+ * Un importe para precargar un campo: "1.500,50", sin el signo. Es la inversa de
+ * `parsearImporte`. **Nunca `aPesos` en un campo**: da "1500.5", y como el punto
+ * separa miles, al guardar se leía $15.005.
+ */
+export function importeParaCampo(centavos: number): string {
+  return formatoARS(centavos).replace('$', '')
+}
+
+/**
  * Una estimación o un promedio, en pesos enteros: `formatoEstimado(150050)` ->
  * "$1.501". Los centavos de un número proyectado son falsa precisión. Un
  * importe que pasó de verdad va con `formatoARS`.
