@@ -13,6 +13,7 @@ import {
   nombreMes,
   fechaCorta,
   fechaLarga,
+  horaEnZona,
   aFechaLocal,
   desdeFechaLocal,
 } from './fechas'
@@ -190,4 +191,9 @@ describe('aFechaLocal / desdeFechaLocal', () => {
   it('rechaza basura', () => {
     expect(() => aFechaLocal('15/10/2026')).toThrow()
   })
+})
+
+it('horaEnZona da la hora de Buenos Aires, no la del server', () => {
+  expect(horaEnZona(new Date('2026-12-29T14:05:00Z'))).toBe('11:05')
+  expect(horaEnZona(new Date('2026-12-29T03:00:00Z'))).toBe('00:00')
 })

@@ -71,7 +71,7 @@ En este orden:
 3. **Este mes invertiste.** Lo invertido contra lo planeado, con link a Presupuesto. Si falta, dice
    "Te faltan $60.000 para lo que planeaste": acá el plan es una meta, no un límite.
 4. **Aviso de cobro**, si corresponde (ver *Cobros*). Va después del resumen, no antes.
-5. **En qué está.** Los activos agrupados: fondos del exterior, empresas de Estados Unidos,
+5. **En qué está.** Los activos agrupados: fondos del exterior, empresas del exterior,
    empresas argentinas y bonos argentinos. Cada grupo muestra porcentaje, barra azulada, valor y
    resultado, y se abre para ver sus activos, de mayor a menor. En el celular los grupos arrancan
    cerrados; en desktop, abiertos.
@@ -150,9 +150,10 @@ total, y hay un test que lo exige. Vender todo saca el activo de la lista, y su 
 Los bonos devuelven capital y pagan renta: su precio baja porque ya pagaron. Sin registrar cobros,
 un bono sano se ve como pérdida. El saldo inicial trae, por activo, lo cobrado hasta ese día.
 
-Para no depender de la memoria, en los meses en que paga un bono de la cartera aparece un aviso:
-"AL30 paga en enero. ¿Ya lo cobraste?", que abre el formulario en Cobro y con el activo elegido. Se va al
-cargar un cobro de ese mes. Los dividendos son chicos y frecuentes: se pueden cargar juntos, una
+Para no depender de la memoria, desde el día en que paga un bono de la cartera y por 45 días
+aparece un aviso: "AL30 pagó el 9 de enero. ¿Ya lo cobraste?", que abre el formulario en Cobro y
+con el activo elegido. Se va al cargar el cobro. Solo avisa por bonos con fechas de pago
+confirmadas en una fuente. Los dividendos son chicos y frecuentes: se pueden cargar juntos, una
 vez por año, y no hay aviso.
 
 ### Meses de gastos
@@ -281,7 +282,7 @@ No se conversó; se puede cambiar al revisar:
 - Los cobros anteriores al saldo inicial se descuentan de "lo que pusiste", porque ya estaban
   reinvertidos.
 - Los meses de gastos usan los meses recientes, no todo el histórico.
-- El aviso de cobro en los meses en que paga un bono.
+- El aviso de cobro desde que paga un bono, por 45 días.
 - Los límites 0,6 y 1,7, la hora de vigencia de los precios y los cuatro grupos.
 
 ## Queda para quien lo construya

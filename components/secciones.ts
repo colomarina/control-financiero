@@ -19,6 +19,7 @@ const PRESUPUESTO: Seccion = {
 }
 const FIJOS: Seccion = { href: '/fijos', etiqueta: 'Fijos', icono: 'event_repeat' }
 const HISTORIAL: Seccion = { href: '/historial', etiqueta: 'Historial', icono: 'trending_up' }
+const INVERSIONES: Seccion = { href: '/inversiones', etiqueta: 'Inversiones', icono: 'potted_plant' }
 const SIMULADOR: Seccion = { href: '/simular', etiqueta: 'Simulador', icono: 'calculate' }
 const CONFIG: Seccion = { href: '/config', etiqueta: 'Configuración', icono: 'settings' }
 
@@ -26,7 +27,7 @@ const CONFIG: Seccion = { href: '/config', etiqueta: 'Configuración', icono: 's
 export const TABS_CELULAR = [ESTE_MES, PRESUPUESTO, FIJOS, HISTORIAL]
 
 /** Lo que se usa poco: el menú del encabezado. */
-export const MENU_CELULAR = [SIMULADOR, CONFIG]
+export const MENU_CELULAR = [INVERSIONES, SIMULADOR, CONFIG]
 
 /** Desktop: entra todo. "Fijos" va completo porque acá hay lugar. */
 export const NAV_LATERAL = [
@@ -34,6 +35,7 @@ export const NAV_LATERAL = [
   PRESUPUESTO,
   { ...FIJOS, etiqueta: 'Fijos y cuotas' },
   HISTORIAL,
+  INVERSIONES,
   SIMULADOR,
 ]
 

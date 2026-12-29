@@ -26,6 +26,7 @@ rojo para excedido. Tipografía **Geist**.
   `surface-container-*`, no con líneas. Usar bordes solo para separadores finos.
 - **Los números son protagonistas**: importes con tipografía tabular/numérica y peso medio.
 - **Semáforo consistente**: verde = bien/pagado, ámbar = pendiente/ojo, rojo = excedido.
+- **Ganancia y pérdida no son semáforo**: van con signo y en neutro. Rojo sigue siendo "excedido".
 
 ---
 

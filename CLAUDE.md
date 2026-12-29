@@ -248,6 +248,8 @@ tira error, nada se pone en rojo — simplemente la pantalla informa mal la plat
 | Dashboard (`lg`): recorrido del mes, categorías, evolución, tabla | movimientos **+** cuotas, **cortando en el mes actual** |
 | Dashboard: presupuesto y fijos sin pagar | **solo movimientos reales** |
 | Historial: mes a mes, promedio, gráfico, categorías, buscador | movimientos **+** cuotas, **cortando en el mes actual** |
+| Inversiones: gasto promedio ("te cubre X meses") | movimientos **+** cuotas de los meses cerrados, **sin la categoría Inversión** |
+| Inversiones: lo invertido este mes | **solo movimientos reales** |
 | Checklist de fijos (`lib/core/fijos.ts`) | **solo movimientos reales** |
 | `/presupuesto` | **solo movimientos reales** |
 | Atajos de comercio en `/cargar` | **solo movimientos reales** |
@@ -610,6 +612,21 @@ no se guardan copias de datos personales fuera de Supabase); el motivo está ah�
   - Un importe dibujado en un SVG lleva la clase `dato-privado`, que el ojito oculta. En los
     ejes va en `tick`: el `className` del eje no llega a los textos.
   - Una pantalla usa todo el ancho si marca `data-ancho="completo"`; si no, sigue en `max-w-md`.
+- **Inversiones** (`/inversiones`, spec en `docs/superpowers/specs/2026-12-29-inversiones-design.md`).
+  La tabla `operaciones` guarda hechos (saldo inicial, compra, venta, cobro, ajuste de cantidad) y
+  `lib/core/inversiones.ts` deriva el resto.
+  - **Una operación nunca crea un movimiento**, ni al revés: la plata ya salió de Este mes con el
+    movimiento de categoría Inversión.
+  - **"Pusiste" no suma las compras pagadas con cobros o ventas**: el usuario reinvierte todo, y
+    sumarlas contaría dos veces la misma plata. La suma de los resultados por activo da el
+    resultado total, y hay tests que lo exigen.
+  - **Un cobro sin cargar hace que un bono parezca perder plata.** Por eso avisa `cobrosPendientes`,
+    solo con fechas de pago confirmadas (`pagos` en `lib/core/activos.ts`).
+  - Precios: `lib/precios`, fuentes públicas sin garantía. Se consultan al abrir si tienen más de una
+    hora; si fallan, vale el último guardado en `cotizaciones`. Un salto que parece cambio de ratio no
+    se usa hasta que el usuario responda. Un activo sin precio queda fuera del total, nunca en cero.
+  - Los bonos cotizan cada 100 nominales. Ganancia y pérdida van con signo y en neutro, sin semáforo.
+  - **Las tenencias reales no van al repo**, tampoco en tests. No hay ni va a haber conexión con el broker.
 - **Home compacto y privado.**
   - Las cuatro cards del Home (dos topes, meta, cierre estimado) son `CardPlegable`: cerradas
     muestran título, estado, el número y la barra; abiertas, el detalle. Arrancan cerradas.

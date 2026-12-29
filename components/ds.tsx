@@ -293,8 +293,8 @@ export const botonSecundario =
 /** Etiqueta de campo. */
 export const etiqueta = 'text-label-caps text-on-surface-variant uppercase'
 
-/** Un importe formateado adentro de un texto: "$1.500" o "-$1.500,50". */
-const IMPORTE_EN_TEXTO = /(-?\$\d+(?:\.\d{3})*(?:,\d{2})?)/
+/** Un importe formateado adentro de un texto: "$1.500", "-$1.500,50" o "+US$ 30". */
+const IMPORTE_EN_TEXTO = /((?:[+−]?US\$\u00a0|-?\$)\d+(?:\.\d{3})*(?:,\d{2})?)/
 
 /**
  * Un importe que el modo privado del Home tapa con `$ ***`.
@@ -304,12 +304,19 @@ const IMPORTE_EN_TEXTO = /(-?\$\d+(?:\.\d{3})*(?:,\d{2})?)/
  * para alternar, y la máscara ocupa su propio ancho: no deja adivinar el largo
  * del número como lo hacía el difuminado.
  */
-export function Privado({ children }: { children: ReactNode }) {
+export function Privado({
+  children,
+  mascara = '$ ***',
+}: {
+  children: ReactNode
+  /** Para lo que no es plata pero igual la delata, como una cantidad de acciones. */
+  mascara?: string
+}) {
   return (
     <>
       <span className="privado-valor">{children}</span>
       <span className="privado-mascara" aria-hidden>
-        $ ***
+        {mascara}
       </span>
     </>
   )
