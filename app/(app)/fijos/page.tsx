@@ -3,12 +3,13 @@ import { getGastosFijos } from '@/lib/db/gastosFijos'
 import { getComercios } from '@/lib/db/comercios'
 import { getComprasEnCuotas } from '@/lib/db/cuotas'
 import { mesActual, nombreMes, sumarMeses } from '@/lib/core/fechas'
-import { checklistFijos, contadorFijos, fijosPendientes } from '@/lib/core/fijos'
+import { checklistFijos, fijosPendientes } from '@/lib/core/fijos'
 import { planesActivos, proximosMeses } from '@/lib/core/cuotas'
 import { formatoARS, sumar, porcentaje } from '@/lib/core/dinero'
 import { FilaFijo } from '@/components/FilaFijo'
 import { AltaFijo } from '@/components/AltaFijo'
 import { Seccion } from '@/components/Seccion'
+import { Bloque } from '@/components/dashboard/Bloque'
 import { SeccionCuotas } from '@/components/SeccionCuotas'
 import { Card, TituloCard, MontoHero, Barra, Banner } from '@/components/ds'
 
@@ -25,9 +26,7 @@ export default async function FijosPage() {
   ])
 
   const filas = checklistFijos(fijos, movs, mes)
-  const contador = contadorFijos(fijos, movs, mes)
   const pendiente = fijosPendientes(fijos, movs, mes)
-  const esperado = sumar(...filas.map((f) => f.estimado))
   const pagado = sumar(...filas.map((f) => f.pagado))
 
   const planes = planesActivos(compras, mes)
@@ -50,70 +49,89 @@ export default async function FijosPage() {
     (a, b) => ORDEN[a.estado] - ORDEN[b.estado] || b.falta - a.falta,
   )
 
-  const todoPago = pendiente === 0 && filas.length > 0
+  // En facturas y no en plata: un fijo sin monto esperado no suma a `pendiente`.
+  const todoPago = filas.length > 0 && facturasPagas === facturasEsperadas
+
+  const resumenCuotas = `${planes.length} ${planes.length === 1 ? 'plan' : 'planes'} · ${formatoARS(totalPlanesMes)}`
 
   return (
-    <div className="gap-space-lg flex flex-col">
+    <div
+      data-ancho="completo"
+      className="gap-space-lg mx-auto flex w-full flex-col lg:max-w-[70rem]"
+    >
       <header>
         <h1 className="text-headline-lg-mobile text-on-surface">Fijos y cuotas</h1>
         <p className="text-body-sm text-on-surface-variant">{nombreMes(mes)}</p>
       </header>
 
-      {/* Esta card es solo de gastos fijos: mide facturas, no plata (ver el
-          comentario de más abajo), y una cuota no es una factura. No le sumes
-          el total de cuotas acá — "Cuotas" tiene su propio resumen abajo. */}
-      <Card>
-        <TituloCard>{todoPago ? 'Todo pago' : 'Falta pagar'}</TituloCard>
-        <MontoHero tono={todoPago ? 'ok' : 'atencion'}>
-          {formatoARS(pendiente)}
-        </MontoHero>
-        <Barra
-          // La barra cuenta facturas y no plata, igual que el estado de cada
-          // fila: con todas las facturas adentro llega al 100% aunque hayan
-          // salido más baratas de lo esperado, que es justo cuando la card
-          // dice "Todo pago".
-          porcentaje={porcentaje(facturasPagas, facturasEsperadas)}
-          tono={todoPago ? 'ok' : 'atencion'}
-          etiqueta={`Gastos fijos: ${facturasPagas} de ${facturasEsperadas} facturas`}
-        />
-        <p className="text-body-sm text-on-surface-variant tabular-nums">
-          {formatoARS(pagado)} de {formatoARS(esperado)} esperados
-          {' · '}
-          {contador.pagados} {contador.pagados === 1 ? 'pagado' : 'pagados'}
-          {contador.parciales > 0 && `, ${contador.parciales} a medias`}
-          {contador.pendientes > 0 && `, ${contador.pendientes} sin pagar`}
-        </p>
-      </Card>
+      <div className="gap-space-lg lg:gap-space-md grid grid-cols-1 items-start lg:grid-cols-2">
+        <div className="gap-space-lg lg:gap-space-md flex min-w-0 flex-col">
+          {/* Esta card es solo de gastos fijos: mide facturas, no plata (ver el
+              comentario de más abajo), y una cuota no es una factura. No le sumes
+              el total de cuotas acá — "Cuotas" tiene su propio resumen abajo. */}
+          <Card>
+            <TituloCard>{todoPago ? 'Todo pago' : 'Falta pagar'}</TituloCard>
+            <MontoHero tono={todoPago ? 'ok' : 'atencion'}>
+              {formatoARS(pendiente)}
+            </MontoHero>
+            <Barra
+              // La barra cuenta facturas y no plata, igual que el estado de cada
+              // fila: con todas las facturas adentro llega al 100% aunque hayan
+              // salido más baratas de lo esperado, que es justo cuando la card
+              // dice "Todo pago".
+              porcentaje={porcentaje(facturasPagas, facturasEsperadas)}
+              tono={todoPago ? 'ok' : 'atencion'}
+              etiqueta={`Gastos fijos: ${facturasPagas} de ${facturasEsperadas} facturas`}
+            />
+            <p className="text-body-sm text-on-surface-variant tabular-nums">
+              {facturasPagas} de {facturasEsperadas} facturas
+              {pagado > 0 && ` · pagaste ${formatoARS(pagado)}`}
+            </p>
+          </Card>
 
-      <Seccion titulo="Gastos fijos" contador={`${facturasPagas} de ${facturasEsperadas} facturas`} abierta>
-        {ordenadas.length === 0 ? (
-          <p className="text-body-md text-on-surface-variant text-center">
-            Todavía no marcaste ningún gasto como fijo.
-          </p>
-        ) : (
-          <>
-            <Banner icono="auto_awesome">
-              No hay nada que tildar: un fijo queda pagado cuando cargás sus
-              facturas del mes. Se cuentan facturas, no plata — si la luz vino
-              más barata que lo esperado, igual está paga.
-            </Banner>
-            <ul>
-              {ordenadas.map((fila) => (
-                <FilaFijo key={fila.gastoFijoId} fila={fila} />
-              ))}
-            </ul>
-          </>
-        )}
+          <Seccion titulo="Gastos fijos" contador={`${filas.length} ${filas.length === 1 ? 'gasto' : 'gastos'}`} abierta>
+            {ordenadas.length === 0 ? (
+              <p className="text-body-md text-on-surface-variant text-center">
+                Todavía no marcaste ningún gasto como fijo.
+              </p>
+            ) : (
+              <>
+                <Banner icono="auto_awesome">
+                  No hay nada que tildar: un fijo queda pagado cuando cargás sus
+                  facturas del mes, salgan lo que salgan. El porcentaje es
+                  contra lo que esperabas pagar.
+                </Banner>
+                <ul>
+                  {ordenadas.map((fila) => (
+                    <FilaFijo key={fila.gastoFijoId} fila={fila} />
+                  ))}
+                </ul>
+              </>
+            )}
 
-        <AltaFijo comercios={disponibles} />
-      </Seccion>
+            <AltaFijo comercios={disponibles} />
+          </Seccion>
+        </div>
 
-      <Seccion
-        titulo="Cuotas"
-        contador={`${planes.length} ${planes.length === 1 ? 'plan' : 'planes'} · ${formatoARS(totalPlanesMes)}`}
-      >
-        <SeccionCuotas planes={planes} meses={proximos} />
-      </Seccion>
+        {/* Plegada en el celular, a la vista en desktop. Se puede dibujar dos
+            veces porque es de solo lectura: no hay campos que se dupliquen. */}
+        <div className="lg:hidden">
+          <Seccion titulo="Cuotas" contador={resumenCuotas}>
+            <SeccionCuotas planes={planes} meses={proximos} />
+          </Seccion>
+        </div>
+        <Bloque
+          titulo="Cuotas"
+          className="hidden lg:flex"
+          extra={
+            <span className="text-body-sm text-on-surface-variant tabular-nums">
+              {resumenCuotas}
+            </span>
+          }
+        >
+          <SeccionCuotas planes={planes} meses={proximos} />
+        </Bloque>
+      </div>
     </div>
   )
 }
