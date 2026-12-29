@@ -130,6 +130,59 @@ export async function crearMovimiento(m: {
   if (error) fallaDb('guardar el movimiento', error)
 }
 
+/** `unique_violation` de Postgres: la clave primaria ya existe. */
+const CLAVE_REPETIDA = '23505'
+
+/**
+ * Crea varios movimientos en un solo insert: entran todos o ninguno. Los ids
+ * los pone quien llama. Si alguno ya existe no se guarda nada y devuelve
+ * `'repetidos'`: es el mismo envío que llegó dos veces.
+ */
+export async function crearMovimientos(
+  ms: {
+    id: string
+    fecha: string
+    comercioId: string
+    importeCentavos: number
+    formaPago: FormaPago
+    puntual: boolean | null
+    tarjetaId: string | null
+  }[],
+): Promise<'creados' | 'repetidos'> {
+  const supabase = await crearCliente()
+  const { error } = await supabase.from('movimientos').insert(
+    ms.map((m) => ({
+      id: m.id,
+      fecha: m.fecha,
+      comercio_id: m.comercioId,
+      importe_centavos: m.importeCentavos,
+      forma_pago: m.formaPago,
+      puntual: m.puntual,
+      tarjeta_id: m.tarjetaId,
+    })),
+  )
+
+  if (error?.code === CLAVE_REPETIDA) return 'repetidos'
+  if (error) fallaDb('guardar los gastos', error)
+  return 'creados'
+}
+
+/** Cuántos de estos movimientos existen. */
+export async function contarMovimientos(ids: string[]): Promise<number> {
+  const supabase = await crearCliente()
+  const { data, error } = await supabase.from('movimientos').select('id').in('id', ids)
+  if (error) fallaDb('leer los gastos', error)
+  return data.length
+}
+
+/** Borra varios movimientos en un solo delete. Devuelve cuántos había. */
+export async function borrarMovimientos(ids: string[]): Promise<number> {
+  const supabase = await crearCliente()
+  const { data, error } = await supabase.from('movimientos').delete().in('id', ids).select('id')
+  if (error) fallaDb('borrar los gastos', error)
+  return data.length
+}
+
 export async function borrarMovimiento(id: string): Promise<void> {
   const supabase = await crearCliente()
   const { data, error } = await supabase.from('movimientos').delete().eq('id', id).select('id')

@@ -108,6 +108,20 @@ app levantando en local con el login, cargar un gasto y el Home andando.
 
 ---
 
+## 5. Los íconos salen todos a 24 px 🟡
+
+La hoja de Google (`Material Symbols`, en `app/layout.tsx`) define `font-size: 24px` fuera de
+toda capa, y en Tailwind v4 eso le gana a cualquier utilidad. Por eso `text-[18px]` o
+`text-[28px]` en un `Icono` no hacen nada: medido con `getComputedStyle`, todos dan 24 px.
+
+**Qué hacer.** Que `Icono` gane esa pelea en un solo lugar (por ejemplo, una regla sin capa en
+`globals.css`) y revisar todas las pantallas, porque cambia el tamaño de todos los íconos a la
+vez. Después se puede sacar el `!` del tilde de `FormCierre`.
+
+**Criterio de listo**: un `Icono` con `text-[18px]` mide 18 px.
+
+---
+
 ## Descartado
 
 - **Export a CSV.** Se evaluó y no interesa: para mirar los datos ya está el buscador del
